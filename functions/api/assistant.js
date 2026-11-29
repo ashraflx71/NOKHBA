@@ -43,9 +43,11 @@ async function runCentralGateway(prompt, env) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     // Do not expose gateway internals or credentials to the browser.
-    throw new Error(response.status === 429
+    const error = new Error(response.status === 429
       ? "وصل المساعد إلى حد الاستخدام المؤقت. حاول بعد قليل."
       : "تعذر الاتصال ببوابة الذكاء الاصطناعي المركزية. حاول لاحقًا.");
+    error.status = response.status === 429 ? 429 : 502;
+    throw error;
   }
 
   const answer = typeof data.response === "string" ? data.response.trim() : "";
@@ -126,7 +128,7 @@ export async function onRequestPost({ request, env }) {
       error: error instanceof Error && error.message
         ? error.message
         : "تعذر تشغيل المساعد الآن. حاول مرة أخرى."
-    }, 502);
+    }, Number.isInteger(error?.status) ? error.status : 502);
   }
 }
 
