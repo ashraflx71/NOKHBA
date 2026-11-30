@@ -1,0 +1,41 @@
+name: NOKHBA Smart Product Hunter Validation
+
+on:
+  push:
+    branches: [feature/smart-product-hunter]
+    paths:
+      - "scripts/smart-product-hunter.cjs"
+      - "scripts/smart-product-hunter.test.cjs"
+      - "data/product-candidates.json"
+      - ".github/workflows/nokhba-hunter-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/smart-product-hunter.cjs"
+      - "scripts/smart-product-hunter.test.cjs"
+      - "data/product-candidates.json"
+      - ".github/workflows/nokhba-hunter-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-hunter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check script syntax
+        run: node --check scripts/smart-product-hunter.cjs
+      - name: Run automated safety tests
+        run: node --test scripts/smart-product-hunter.test.cjs
+      - name: Run safe intake with empty starter queue
+        run: node scripts/smart-product-hunter.cjs
+      - name: Confirm no live catalog mutation
+        run: |
+          node -e "const r=require('./nokhba-hunter-review.json'); if(r.productsDatabaseChanged || r.automaticPublishing || r.liveStoreAccess) process.exit(1); if(r.summary.received !== 0) process.exit(1); console.log('Safe intake guard passed.');"
