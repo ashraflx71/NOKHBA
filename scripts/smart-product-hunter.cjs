@@ -45,8 +45,10 @@ function evaluate(candidate, now) {
   const store = String(candidate.store || "").toLowerCase();
   const price = Number(candidate.price);
   const checkedAt = Date.parse(candidate.priceCheckedAt || "");
-  const rating = Number(candidate.rating);
-  const reviewCount = Number(candidate.reviewCount);
+  const hasRating = candidate.rating !== null && candidate.rating !== undefined && candidate.rating !== "";
+  const hasReviewCount = candidate.reviewCount !== null && candidate.reviewCount !== undefined && candidate.reviewCount !== "";
+  const rating = hasRating ? Number(candidate.rating) : Number.NaN;
+  const reviewCount = hasReviewCount ? Number(candidate.reviewCount) : Number.NaN;
 
   if (!candidate.id || !/^[a-z0-9][a-z0-9-]{2,79}$/i.test(candidate.id)) reasons.push("invalid_id");
   if (typeof candidate.name !== "string" || candidate.name.trim().length < 4) reasons.push("missing_name");
