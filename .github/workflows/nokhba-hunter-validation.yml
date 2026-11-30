@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "scripts/smart-product-hunter.cjs"
+      - "scripts/smart-product-hunter.test.cjs"
       - "data/product-candidates.json"
       - ".github/workflows/nokhba-hunter-validation.yml"
   workflow_dispatch:
