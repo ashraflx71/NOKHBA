@@ -1,0 +1,8 @@
+{
+  "name": "nokhba-pages-functions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
