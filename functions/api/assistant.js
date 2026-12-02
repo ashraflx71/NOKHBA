@@ -1,4 +1,5 @@
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const CORE_AI_ENDPOINT = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
 const MAX_OUTPUT_TOKENS = 650;
 
@@ -19,12 +20,6 @@ export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) {
     return json({ error: "الطلب غير مسموح من هذا المصدر." }, 403);
-  }
-
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({
-      error: "لم يتم ربط Workers AI بالموقع بعد. أضف ربط Workers AI باسم AI من إعدادات Cloudflare ثم أعد النشر."
-    }, 503);
   }
 
   let body;
@@ -56,6 +51,59 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
+  // Central routing is enabled only when the server-side secret is configured.
+  // Never place NOKHBA_APP_KEY in browser code or return it to the client.
+  if (typeof env.NOKHBA_APP_KEY === "string" && env.NOKHBA_APP_KEY.length > 0) {
+    if (env.NOKHBA_APP_KEY.length < 32 || env.NOKHBA_APP_KEY.length > 512) {
+      return json({ error: "إعداد الاتصال المركزي غير صالح. يرجى مراجعة إعدادات الخادم." }, 503);
+    }
+
+    try {
+      const response = await fetch(CORE_AI_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${env.NOKHBA_APP_KEY}`
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: "system",
+              content: "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة."
+            },
+            { role: "user", content: prompt }
+          ]
+        }),
+        signal: AbortSignal.timeout(20_000)
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 429) {
+          return json({ error: "وصل المساعد إلى حد الاستخدام المؤقت. حاول بعد قليل." }, 429);
+        }
+        return json({ error: "تعذر على المركز الذكي تنفيذ الطلب حاليًا. حاول مرة أخرى لاحقًا." }, 502);
+      }
+
+      const answer = typeof data.response === "string" ? data.response.trim() : "";
+      if (!answer) {
+        return json({ error: "لم يصل رد واضح من المركز الذكي. حاول مرة أخرى." }, 502);
+      }
+      return json({ answer });
+    } catch {
+      // Do not silently bypass the central gateway when its credential is configured.
+      return json({ error: "تعذر الاتصال بالمركز الذكي حاليًا. حاول مرة أخرى لاحقًا." }, 502);
+    }
+  }
+
+  // Safe migration fallback: keep the existing local Workers AI route until
+  // the NOKHBA_APP_KEY secret has been configured on the Pages project.
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return json({
+      error: "لم يتم ربط Workers AI بالموقع بعد. أضف ربط Workers AI باسم AI من إعدادات Cloudflare ثم أعد النشر."
+    }, 503);
+  }
+
   try {
     const result = await env.AI.run(MODEL, {
       messages: [
@@ -78,7 +126,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     return json({ answer });
-  } catch (error) {
+  } catch {
     return json({
       error: "تعذر تشغيل المساعد الآن. قد تكون الحصة المجانية انتهت أو توجد مشكلة مؤقتة في النموذج."
     }, 502);
