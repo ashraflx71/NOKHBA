@@ -66,13 +66,12 @@ export async function onRequestPost({ request, env }) {
           authorization: `Bearer ${env.NOKHBA_APP_KEY}`
         },
         body: JSON.stringify({
-          messages: [
-            {
-              role: "system",
-              content: "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة."
-            },
-            { role: "user", content: prompt }
-          ]
+          // Keep this request compatible with the core's client-message policy.
+          // Trusted application instructions are included as context in the user message.
+          messages: [{
+            role: "user",
+            content: "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة.\n\nطلب المستخدم:\n" + prompt
+          }]
         }),
         signal: AbortSignal.timeout(20_000)
       });
