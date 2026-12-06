@@ -29,6 +29,7 @@ jobs:
           node --check products.js
           node --check products-multi.js
           node --check service-worker.js
+          node --input-type=module --check < functions/api/assistant.js
 
       - name: Verify essential site files
         run: |
@@ -36,3 +37,4 @@ jobs:
           test -s style.css
           test -s manifest.json
           test -s service-worker.js
+          test -s functions/api/assistant.js
