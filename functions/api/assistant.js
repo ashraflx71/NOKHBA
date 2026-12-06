@@ -48,7 +48,7 @@ async function runCentralGateway(env, prompt) {
       endpoint.username ||
       endpoint.password ||
       endpoint.port ||
-      !/^nokhba-ai-core\\.[a-z0-9-]+\\.workers\\.dev$/i.test(endpoint.hostname)
+      !/^nokhba-ai-core\.[a-z0-9-]+\.workers\.dev$/i.test(endpoint.hostname)
     ) {
       throw new Error("Invalid gateway URL");
     }
