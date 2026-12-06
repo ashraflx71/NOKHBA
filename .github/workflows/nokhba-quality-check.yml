@@ -31,6 +31,9 @@ jobs:
           node --check service-worker.js
           node --input-type=module --check < functions/api/assistant.js
 
+      - name: Run central gateway integration tests
+        run: node --test test/central-ai-gateway.test.mjs
+
       - name: Verify essential site files
         run: |
           test -s index.html
