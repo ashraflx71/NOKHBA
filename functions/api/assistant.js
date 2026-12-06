@@ -43,7 +43,13 @@ async function runCentralGateway(env, prompt) {
   let endpoint;
   try {
     endpoint = new URL(env.NOKHBA_CORE_URL);
-    if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) {
+    if (
+      endpoint.protocol !== "https:" ||
+      endpoint.username ||
+      endpoint.password ||
+      endpoint.port ||
+      !/^nokhba-ai-core\\.[a-z0-9-]+\\.workers\\.dev$/i.test(endpoint.hostname)
+    ) {
       throw new Error("Invalid gateway URL");
     }
     endpoint.pathname = "/api/ai";
