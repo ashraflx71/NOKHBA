@@ -37,7 +37,7 @@ async function runCentralGateway(prompt, env) {
         { role: "user", content: prompt }
       ]
     }),
-    redirect: "error"
+    redirect: "manual"
   });
 
   const data = await response.json().catch(() => ({}));
