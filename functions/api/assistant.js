@@ -66,10 +66,12 @@ async function runCentralGateway(env, prompt) {
         "authorization": `Bearer ${env.NOKHBA_CORE_API_KEY}`,
         "content-type": "application/json"
       },
+      // NOKHBA AI CORE deliberately rejects caller-supplied system-role messages.
+      // Keep the application guidance in the server-side adapter, but send one
+      // user message so the request matches the Core's accepted role contract.
       body: JSON.stringify({
         messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: prompt }
+          { role: "user", content: `${SYSTEM_PROMPT}\n\nطلب المستخدم:\n${prompt}` }
         ]
       }),
       signal: AbortSignal.timeout(20000)
