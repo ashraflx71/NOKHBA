@@ -47,8 +47,10 @@ test("central route sends the expected Core contract and keeps the key server-si
     assert.equal(sent.url, "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai");
     assert.equal(sent.options.method, "POST");
     assert.equal(sent.options.headers.authorization, `Bearer ${key}`);
-    assert.deepEqual(payload.messages.map(({ role }) => role), ["system", "user"]);
-    assert.equal(payload.messages[1].content, "اكتب وصفًا مختصرًا");
+    assert.deepEqual(payload.messages.map(({ role }) => role), ["user"]);
+    assert.match(payload.messages[0].content, /أنت مساعد عربي داخل موقع نخبة NOKHBA المصري/);
+    assert.match(payload.messages[0].content, /طلب المستخدم:\nاكتب وصفًا مختصرًا/);
+    assert.equal(payload.messages.some(({ role }) => role === "system"), false);
     assert.equal(JSON.stringify(data).includes(key), false);
   } finally {
     globalThis.fetch = originalFetch;
