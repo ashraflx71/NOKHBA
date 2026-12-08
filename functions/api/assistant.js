@@ -1,8 +1,11 @@
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const CORE_AI_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
 const MAX_OUTPUT_TOKENS = 650;
+const SYSTEM_PROMPT = "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة.";
 
-// Small per-isolate safety throttle. This is a basic guard, not a global rate limiter.
+// Small per-isolate safety throttle. The central gateway also enforces a
+// credential-scoped global limit when NOKHBA_APP_KEY is configured.
 const recentRequests = new Map();
 
 function json(data, status = 200) {
@@ -15,16 +18,47 @@ function json(data, status = 200) {
   });
 }
 
+function allowLocalAI(request, env) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return false;
+  return Boolean(env.AI && typeof env.AI.run === "function");
+}
+
+async function runCentralGateway(prompt, env) {
+  const response = await fetch(CORE_AI_URL, {
+    method: "POST",
+    headers: {
+      "authorization": `Bearer ${env.NOKHBA_APP_KEY}`,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: prompt }
+      ]
+    }),
+    redirect: "manual"
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    // Do not expose gateway internals or credentials to the browser.
+    const error = new Error(response.status === 429
+      ? "وصل المساعد إلى حد الاستخدام المؤقت. حاول بعد قليل."
+      : "تعذر الاتصال ببوابة الذكاء الاصطناعي المركزية. حاول لاحقًا.");
+    error.status = response.status === 429 ? 429 : 502;
+    throw error;
+  }
+
+  const answer = typeof data.response === "string" ? data.response.trim() : "";
+  if (!answer) throw new Error("لم يصل رد واضح من المساعد المركزي.");
+  return answer;
+}
+
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) {
     return json({ error: "الطلب غير مسموح من هذا المصدر." }, 403);
-  }
-
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({
-      error: "لم يتم ربط Workers AI بالموقع بعد. أضف ربط Workers AI باسم AI من إعدادات Cloudflare ثم أعد النشر."
-    }, 503);
   }
 
   let body;
@@ -38,6 +72,16 @@ export async function onRequestPost({ request, env }) {
   if (!prompt) return json({ error: "اكتب طلبك أولًا." }, 400);
   if (prompt.length > MAX_PROMPT_LENGTH) {
     return json({ error: "الطلب طويل جدًا. اختصره إلى 1800 حرف." }, 413);
+  }
+
+  // Central gateway is preferred whenever its server-side credential exists.
+  // Direct Workers AI remains available only during the unconfigured rollout.
+  const useCentralGateway = typeof env.NOKHBA_APP_KEY === "string" &&
+    env.NOKHBA_APP_KEY.length > 0;
+  if (!useCentralGateway && !allowLocalAI(request, env)) {
+    return json({
+      error: "لم يتم إعداد بوابة الذكاء الاصطناعي أو ربط Workers AI الاحتياطي بالموقع."
+    }, 503);
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -57,12 +101,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
+    if (useCentralGateway) {
+      return json({ answer: await runCentralGateway(prompt, env) });
+    }
+
     const result = await env.AI.run(MODEL, {
       messages: [
-        {
-          role: "system",
-          content: "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة."
-        },
+        { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: prompt }
       ],
       max_tokens: MAX_OUTPUT_TOKENS,
@@ -80,8 +125,10 @@ export async function onRequestPost({ request, env }) {
     return json({ answer });
   } catch (error) {
     return json({
-      error: "تعذر تشغيل المساعد الآن. قد تكون الحصة المجانية انتهت أو توجد مشكلة مؤقتة في النموذج."
-    }, 502);
+      error: error instanceof Error && error.message
+        ? error.message
+        : "تعذر تشغيل المساعد الآن. حاول مرة أخرى."
+    }, Number.isInteger(error?.status) ? error.status : 502);
   }
 }
 
