@@ -1,10 +1,6 @@
 const CORE_AI_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
 
-// The local throttle is an additional safeguard; the central gateway owns
-// credential-scoped global rate limiting and is the only permitted AI route.
-const recentRequests = new Map();
-
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -78,21 +74,7 @@ export async function onRequestPost({ request, env }) {
     }, 503);
   }
 
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const now = Date.now();
-  const windowMs = 10 * 60 * 1000;
-  const limit = 10;
-  const timestamps = (recentRequests.get(ip) || []).filter(t => now - t < windowMs);
-  if (timestamps.length >= limit) {
-    return json({ error: "وصلت إلى حد الاستخدام المؤقت. انتظر قليلًا ثم حاول مجددًا." }, 429);
-  }
-  timestamps.push(now);
-  recentRequests.set(ip, timestamps);
-  if (recentRequests.size > 500) {
-    for (const [key, values] of recentRequests) {
-      if (!values.length || now - values[values.length - 1] >= windowMs) recentRequests.delete(key);
-    }
-  }
+
 
   try {
     return json({ answer: await runCentralGateway(prompt, env) });
