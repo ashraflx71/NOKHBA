@@ -1,5 +1,6 @@
 const CORE_AI_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
+const MAX_BODY_BYTES = 4 * 1024;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -9,6 +10,41 @@ function json(data, status = 200) {
       "cache-control": "no-store"
     }
   });
+}
+
+
+async function readBoundedJson(request) {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength !== null &&
+      (!/^[0-9]+$/.test(declaredLength) || !Number.isSafeInteger(Number(declaredLength)) ||
+       Number(declaredLength) > MAX_BODY_BYTES)) {
+    return { error: "حجم الطلب أكبر من المسموح.", status: 413 };
+  }
+  if (!request.body) return { error: "الطلب فارغ.", status: 400 };
+  try {
+    const reader = request.body.getReader();
+    const chunks = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { error: "حجم الطلب أكبر من المسموح.", status: 413 };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return { body: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) };
+  } catch {
+    return { error: "تعذر قراءة الطلب بصيغة JSON صحيحة.", status: 400 };
+  }
 }
 
 async function runCentralGateway(prompt, env) {
@@ -53,12 +89,9 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "تعذر قراءة الطلب. حاول مرة أخرى." }, 400);
-  }
+  const parsed = await readBoundedJson(request);
+  if (parsed.error) return json({ error: parsed.error }, parsed.status);
+  const body = parsed.body;
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (!prompt) return json({ error: "اكتب طلبك أولًا." }, 400);
