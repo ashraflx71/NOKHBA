@@ -59,7 +59,8 @@ async function runCentralGateway(prompt, env) {
         { role: "user", content: prompt }
       ]
     }),
-    redirect: "manual"
+    redirect: "manual",
+    signal: AbortSignal.timeout(45_000)
   });
 
   const data = await response.json().catch(() => ({}));
@@ -68,7 +69,7 @@ async function runCentralGateway(prompt, env) {
     const error = new Error(response.status === 429
       ? "وصل المساعد إلى حد الاستخدام المؤقت. حاول بعد قليل."
       : "تعذر الاتصال ببوابة الذكاء الاصطناعي المركزية. حاول لاحقًا.");
-    error.status = response.status === 429 ? 429 : 502;
+    error.status = response.status === 429 ? 429 : response.status === 503 ? 503 : 502;
     throw error;
   }
 
@@ -92,6 +93,9 @@ export async function onRequestPost({ request, env }) {
   const parsed = await readBoundedJson(request);
   if (parsed.error) return json({ error: parsed.error }, parsed.status);
   const body = parsed.body;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "صيغة الطلب غير صحيحة." }, 400);
+  }
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (!prompt) return json({ error: "اكتب طلبك أولًا." }, 400);
