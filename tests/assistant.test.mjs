@@ -47,3 +47,28 @@ test("rejects JSON-like invalid media types before invoking AI", async () => {
   assert.equal(response.status, 415);
   assert.equal(localAiCalls, 0);
 });
+
+test("sends only user messages so the central gateway owns application system policy", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url: String(url), headers: options.headers, body: JSON.parse(options.body) };
+    return new Response(JSON.stringify({ response: "وصف مناسب" }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(),
+      env: { NOKHBA_APP_KEY: "nokhba-test-credential-value-long-enough-32" }
+    });
+    assert.equal(response.status, 200);
+    assert.equal(captured.url, "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai");
+    assert.equal(captured.headers.authorization, "Bearer nokhba-test-credential-value-long-enough-32");
+    assert.deepEqual(captured.body.messages, [{ role: "user", content: "اكتب وصفًا مختصرًا" }]);
+    assert.ok(captured.body.messages.every(message => message.role !== "system" && message.role !== "developer"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
