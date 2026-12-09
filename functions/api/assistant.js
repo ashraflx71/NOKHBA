@@ -1,11 +1,9 @@
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const CORE_AI_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
-const MAX_OUTPUT_TOKENS = 650;
 const SYSTEM_PROMPT = "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة.";
 
-// Small per-isolate safety throttle. The central gateway also enforces a
-// credential-scoped global limit when NOKHBA_APP_KEY is configured.
+// The local throttle is an additional safeguard; the central gateway owns
+// credential-scoped global rate limiting and is the only permitted AI route.
 const recentRequests = new Map();
 
 function json(data, status = 200) {
@@ -16,12 +14,6 @@ function json(data, status = 200) {
       "cache-control": "no-store"
     }
   });
-}
-
-function allowLocalAI(request, env) {
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return false;
-  return Boolean(env.AI && typeof env.AI.run === "function");
 }
 
 async function runCentralGateway(prompt, env) {
@@ -61,6 +53,12 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "الطلب غير مسموح من هذا المصدر." }, 403);
   }
 
+  const contentType = request.headers.get("content-type") || "";
+  const mediaType = contentType.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
+  }
+
   let body;
   try {
     body = await request.json();
@@ -74,13 +72,11 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "الطلب طويل جدًا. اختصره إلى 1800 حرف." }, 413);
   }
 
-  // Central gateway is preferred whenever its server-side credential exists.
-  // Direct Workers AI remains available only during the unconfigured rollout.
-  const useCentralGateway = typeof env.NOKHBA_APP_KEY === "string" &&
-    env.NOKHBA_APP_KEY.length > 0;
-  if (!useCentralGateway && !allowLocalAI(request, env)) {
+  // Fail closed: never bypass the central credential, authentication, or
+  // global rate limiter with a direct Workers AI fallback.
+  if (typeof env.NOKHBA_APP_KEY !== "string" || env.NOKHBA_APP_KEY.length === 0) {
     return json({
-      error: "لم يتم إعداد بوابة الذكاء الاصطناعي أو ربط Workers AI الاحتياطي بالموقع."
+      error: "بوابة الذكاء الاصطناعي المركزية غير مهيأة لهذا الموقع. يرجى المحاولة لاحقًا."
     }, 503);
   }
 
@@ -101,28 +97,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    if (useCentralGateway) {
-      return json({ answer: await runCentralGateway(prompt, env) });
-    }
-
-    const result = await env.AI.run(MODEL, {
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: prompt }
-      ],
-      max_tokens: MAX_OUTPUT_TOKENS,
-      temperature: 0.6
-    });
-
-    const answer = typeof result === "string"
-      ? result
-      : (result?.response || result?.output_text || result?.result || "");
-
-    if (!answer || typeof answer !== "string") {
-      return json({ error: "لم يصل رد واضح من النموذج. حاول مرة أخرى." }, 502);
-    }
-
-    return json({ answer });
+    return json({ answer: await runCentralGateway(prompt, env) });
   } catch (error) {
     return json({
       error: error instanceof Error && error.message
@@ -133,5 +108,5 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet() {
-  return json({ status: "NOKHBA AI endpoint ready", model: MODEL }, 200);
+  return json({ status: "NOKHBA AI endpoint ready; central gateway required" }, 200);
 }
