@@ -72,3 +72,23 @@ test("sends only user messages so the central gateway owns application system po
     globalThis.fetch = originalFetch;
   }
 });
+
+test("rejects oversized assistant request bodies before contacting the central gateway", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("must not call"); };
+  try {
+    const response = await onRequestPost({
+      request: new Request("https://nokhba.example/api/assistant", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prompt: "x".repeat(5000) })
+      }),
+      env: { NOKHBA_APP_KEY: "nokhba-test-credential-value-long-enough-32" }
+    });
+    assert.equal(response.status, 413);
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
