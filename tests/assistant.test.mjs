@@ -92,3 +92,17 @@ test("rejects oversized assistant request bodies before contacting the central g
     globalThis.fetch = originalFetch;
   }
 });
+
+test("rejects JSON null, arrays, and scalar bodies without throwing", async () => {
+  for (const body of ["null", "[]", "42", '"text"']) {
+    const response = await onRequestPost({
+      request: new Request("https://nokhba.example/api/assistant", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body
+      }),
+      env: { NOKHBA_APP_KEY: "nokhba-test-credential-value-long-enough-32" }
+    });
+    assert.equal(response.status, 400);
+  }
+});
