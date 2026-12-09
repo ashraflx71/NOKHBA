@@ -86,3 +86,18 @@ test("maps central quota exhaustion to a safe user-facing 429", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("rejects oversized central gateway responses without forwarding them", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(
+    JSON.stringify({ image: "data:image/jpeg;charset=utf-8;base64," + "A".repeat(13 * 1024 * 1024) }),
+    { status: 200, headers: { "content-type": "application/json" } }
+  );
+  try {
+    const response = await onRequestPost({ request: makeRequest(), env: { NOKHBA_APP_KEY: key } });
+    assert.equal(response.status, 502);
+    assert.match((await response.json()).error, /صورة صالحة/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
