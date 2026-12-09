@@ -1,6 +1,5 @@
 const CORE_AI_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
-const SYSTEM_PROMPT = "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة.";
 
 // The local throttle is an additional safeguard; the central gateway owns
 // credential-scoped global rate limiting and is the only permitted AI route.
@@ -25,7 +24,6 @@ async function runCentralGateway(prompt, env) {
     },
     body: JSON.stringify({
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: prompt }
       ]
     }),
