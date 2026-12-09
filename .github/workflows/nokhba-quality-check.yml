@@ -32,6 +32,10 @@ jobs:
           node --input-type=module --check < functions/api/assistant.js
           node --input-type=module --check < functions/api/image.js
           node --check ai-studio.js
+          node --check tests/assistant.test.mjs
+
+      - name: Run assistant security regression tests
+        run: node --test tests/assistant.test.mjs
 
       - name: Verify essential site files
         run: |
