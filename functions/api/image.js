@@ -1,6 +1,7 @@
 const CORE_IMAGE_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/image";
 const MAX_BODY_BYTES = 4 * 1024;
 const MAX_PROMPT_LENGTH = 1800;
+const MAX_GATEWAY_RESPONSE_BYTES = 12 * 1024 * 1024;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -46,6 +47,44 @@ async function readBoundedJson(request) {
     return { body: JSON.parse(raw) };
   } catch {
     return { error: "تعذر قراءة الطلب بصيغة JSON صحيحة.", status: 400 };
+  }
+}
+
+
+async function readBoundedResponse(response) {
+  const declaredLength = response.headers.get("content-length");
+  if (declaredLength !== null &&
+      (!/^[0-9]+$/.test(declaredLength) || Number(declaredLength) > MAX_GATEWAY_RESPONSE_BYTES)) {
+    return null;
+  }
+  if (!response.body) return null;
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_GATEWAY_RESPONSE_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return null;
   }
 }
 
@@ -96,7 +135,7 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "تعذر توليد الصورة من الخدمة المركزية." }, 502);
     }
 
-    const data = await response.json().catch(() => null);
+    const data = await readBoundedResponse(response);
     if (!data || typeof data.image !== "string" ||
         !/^data:image\/[a-z0-9.+-]+;charset=utf-8;base64,[A-Za-z0-9+/]+={0,2}$/i.test(data.image)) {
       return json({ error: "لم تصل صورة صالحة من الخدمة المركزية." }, 502);
