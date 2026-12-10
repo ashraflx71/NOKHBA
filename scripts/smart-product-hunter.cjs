@@ -15,7 +15,7 @@ const inputPath = path.resolve(root, process.argv[2] || "data/product-candidates
 const outputPath = path.join(root, "nokhba-hunter-review.json");
 const MAX_PRICE_AGE_MS = 24 * 60 * 60 * 1000;
 const ALLOWED_HOSTS = {
-  amazon: ["amazon.eg", "amzn.to", "amzn.eu"],
+  amazon: ["amazon.eg"],
   noon: ["noon.com"],
   jumia: ["jumia.com.eg"]
 };
