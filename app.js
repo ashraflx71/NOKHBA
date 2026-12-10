@@ -577,15 +577,19 @@
 
       if (!url) return "";
 
+      const affiliateLabel = store === "amazon"
+      ? " · رابط تسويق بالعمولة"
+      : "";
+
       return `
         <a
           class="product-button"
           href="${escapeHTML(url)}"
           target="_blank"
           rel="noopener noreferrer sponsored"
-          aria-label="عرض ${escapeHTML(product.name)} في ${storeNames[store]}"
+          aria-label="عرض ${escapeHTML(product.name)} في ${storeNames[store]}${affiliateLabel}"
         >
-          عرض في ${storeNames[store]}
+          عرض في ${storeNames[store]}${affiliateLabel}
           <span aria-hidden="true">↗</span>
         </a>
       `;
