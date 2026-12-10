@@ -79,6 +79,14 @@ test("unsupported store URL is rejected", () => {
   assert.ok(result.report.results[0].reasons.includes("invalid_direct_product_url"));
 });
 
+test("Amazon short links are rejected because they are not direct product URLs", () => {
+  for (const url of ["https://amzn.to/example", "https://amzn.eu/example"]) {
+    const result = runHunter([validCandidate({ store: "amazon", url })]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.report.results[0].reasons.includes("invalid_direct_product_url"));
+  }
+});
+
 test("missing seller, warranty, stock, and review evidence are rejected", () => {
   const result = runHunter([validCandidate({
     seller: "",
