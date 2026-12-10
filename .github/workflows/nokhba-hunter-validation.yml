@@ -9,7 +9,7 @@ on:
       - "data/product-candidates.json"
       - ".github/workflows/nokhba-hunter-validation.yml"
   pull_request:
-    branches: [main]
+    branches: [main, feature/smart-product-hunter]
     paths:
       - "scripts/smart-product-hunter.cjs"
       - "scripts/smart-product-hunter.test.cjs"
