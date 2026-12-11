@@ -37,9 +37,26 @@ function hostnameOf(value) {
 
 function validStoreUrl(value, store) {
   const host = hostnameOf(value);
-  return Boolean(host && (ALLOWED_HOSTS[store] || []).some(
+  if (!host || !Object.hasOwn(ALLOWED_HOSTS, store)) return false;
+  const allowedHosts = ALLOWED_HOSTS[store];
+  const url = new URL(value);
+  const pathname = url.pathname;
+  const hasProductPath = store === "amazon"
+    ? /\\/(?:dp|gp\\/product)\\/[A-Z0-9]{10}(?:\\/|$)/i.test(pathname)
+    : store === "noon"
+      ? /(?:^|\\/)p(?:\\/|$)/i.test(pathname)
+      : /(?:^|\\/)(?:catalog\\/)?product(?:\\/|$)|\\.html$/i.test(pathname);
+  return hasProductPath && allowedHosts.some(
     allowed => host === allowed || host.endsWith("." + allowed)
-  ));
+  );
+}
+
+function numericValue(value) {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && /^-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(value.trim())) {
+    return Number(value);
+  }
+  return Number.NaN;
 }
 
 function normalizedProductUrl(value) {
@@ -74,14 +91,14 @@ function duplicateKeys(candidate) {
 function evaluate(candidate, now, duplicateSet) {
   const reasons = [];
   const store = String(candidate.store || "").toLowerCase();
-  const price = Number(candidate.price);
+  const price = numericValue(candidate.price);
   const checkedAt = Date.parse(candidate.priceCheckedAt || "");
   const sourceHost = hostnameOf(candidate.source);
   const imageHost = hostnameOf(candidate.image);
   const hasRating = candidate.rating !== null && candidate.rating !== undefined && candidate.rating !== "";
   const hasReviewCount = candidate.reviewCount !== null && candidate.reviewCount !== undefined && candidate.reviewCount !== "";
-  const rating = hasRating ? Number(candidate.rating) : Number.NaN;
-  const reviewCount = hasReviewCount ? Number(candidate.reviewCount) : Number.NaN;
+  const rating = hasRating ? numericValue(candidate.rating) : Number.NaN;
+  const reviewCount = hasReviewCount ? numericValue(candidate.reviewCount) : Number.NaN;
   const keys = duplicateKeys(candidate);
   const duplicate = keys.some(key => duplicateSet.has(key));
 
