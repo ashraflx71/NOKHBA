@@ -156,7 +156,7 @@ test("same URL on different stores is not treated as a cross-store duplicate", (
   const second = validCandidate({
     id: "sample-product-002",
     store: "amazon",
-    url: "https://www.amazon.eg/dp/B0EXAMPLE01"
+    url: "https://www.amazon.eg/dp/B0EXAMPL01"
   });
   const result = runHunter([first, second]);
   assert.equal(result.status, 0, result.stderr);
