@@ -35,6 +35,9 @@ jobs:
           node --input-type=module --check < functions/api/image.js
           node --check ai-studio.js
 
+      - name: Run central AI contract regression test
+        run: node --test test/assistant-core-contract.test.mjs
+
       - name: Verify essential site files
         run: |
           test -s index.html
