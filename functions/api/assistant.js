@@ -32,8 +32,9 @@ async function runCentralGateway(prompt, env) {
       "content-type": "application/json"
     },
     body: JSON.stringify({
+      // NOKHBA AI CORE injects the trusted system prompt after authenticating
+      // NOKHBA_APP_KEY. Send only caller conversation messages across this boundary.
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: prompt }
       ]
     }),
