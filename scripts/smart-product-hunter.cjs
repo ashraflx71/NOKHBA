@@ -40,12 +40,13 @@ function validStoreUrl(value, store) {
   if (!host || !Object.hasOwn(ALLOWED_HOSTS, store)) return false;
   const allowedHosts = ALLOWED_HOSTS[store];
   const url = new URL(value);
-  const pathname = url.pathname;
+  const segments = url.pathname.split("/").filter(Boolean);
   const hasProductPath = store === "amazon"
-    ? /\\/(?:dp|gp\\/product)\\/[A-Z0-9]{10}(?:\\/|$)/i.test(pathname)
+    ? ((segments[0] === "dp" || (segments[0] === "gp" && segments[1] === "product")) &&
+       /^[A-Z0-9]{10}$/i.test(segments[segments[0] === "dp" ? 1 : 2] || ""))
     : store === "noon"
-      ? /(?:^|\\/)p(?:\\/|$)/i.test(pathname)
-      : /(?:^|\\/)(?:catalog\\/)?product(?:\\/|$)|\\.html$/i.test(pathname);
+      ? segments.includes("p")
+      : segments.includes("product") || url.pathname.toLowerCase().endsWith(".html");
   return hasProductPath && allowedHosts.some(
     allowed => host === allowed || host.endsWith("." + allowed)
   );
@@ -53,7 +54,7 @@ function validStoreUrl(value, store) {
 
 function numericValue(value) {
   if (typeof value === "number") return value;
-  if (typeof value === "string" && /^-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(value.trim())) {
+  if (typeof value === "string" && /^-?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(value.trim())) {
     return Number(value);
   }
   return Number.NaN;
