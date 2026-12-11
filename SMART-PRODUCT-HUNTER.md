@@ -1,35 +1,48 @@
 # NOKHBA SMART PRODUCT HUNTER
 
-## Current implementation: safe candidate intake
+## Safe candidate intake
 
-The hunter accepts candidate records exported by an approved store feed or entered by a trusted sourcing process. It validates direct product URLs, HTTPS images, EGP price freshness (maximum 24 hours), seller, rating, review count, stock, warranty, returns policy, and a minimum quality score.
+The hunter accepts candidate records supplied by an approved feed/export or trusted sourcing process. It does not connect to stores, scrape pages, fetch live prices, modify the live catalog, approve products, or publish listings.
+
+### Validation and duplicate protection
+
+- Validates supported direct product URLs for Amazon Egypt, Noon, and Jumia Egypt.
+- Requires a positive EGP price with a timestamp no older than 24 hours.
+- Records the exact evidence URL, evidence host, and price-check timestamp in the review report.
+- Normalizes product URLs by removing common tracking parameters and fragments, then rejects every record sharing a duplicate store+URL or store+product-ID key in the same intake batch.
+- A source URL being HTTPS is **not proof** that the source is authorized or authentic. Source authenticity remains explicitly unverified and must be checked by a human.
+
+### Mandatory human review
+
+Every structurally valid candidate is marked \`needs_human_review\`, never approved. Review must explicitly cover:
+
+1. Product image accuracy and image-use rights.
+2. Warranty terms and their source.
+3. Returns policy and its source.
+4. Source/feed authenticity and permission to use the evidence.
+
+A quality score is only a triage aid; it is not proof of product quality, authenticity, availability, or legal rights.
 
 ### Run locally
 
-```sh
+\`\`\`sh
 node scripts/smart-product-hunter.cjs
-```
+\`\`\`
 
-An optional input path can be supplied:
+Optional input path:
 
-```sh
+\`\`\`sh
 node scripts/smart-product-hunter.cjs data/my-candidates.json
-```
+\`\`\`
 
-Input must be a JSON array. Each candidate uses these fields:
+Input is a JSON array. Each candidate uses \`id\`, \`name\`, \`store\`, \`url\`, \`image\`, \`price\`, \`currency\`, \`priceCheckedAt\`, \`source\`, \`seller\`, \`rating\`, \`reviewCount\`, \`inStock\`, \`warranty\`, and \`returns\`. Optional \`storeProductId\` strengthens duplicate detection.
 
-- `id`, `name`, `store` (`amazon`, `noon`, or `jumia`)
-- `url` (direct product page), `image` (HTTPS image URL)
-- `price` (positive number), `currency` (`EGP`), `priceCheckedAt` (ISO timestamp)
-- `source` (HTTPS evidence/source URL), `seller`, `rating` (0–5), `reviewCount`
-- `inStock` (must be true), `warranty`, `returns`
+Output: \`nokhba-hunter-review.json\`.
 
-Output: `nokhba-hunter-review.json`. A passing candidate is only marked `eligible_for_human_review`; it is **not** automatically approved, inserted into the product database, or published.
+## Safety boundaries
 
-## Important boundaries
-
-- This script does not scrape Amazon, Noon, or Jumia and does not fetch live prices.
-- Connect only official/authorized affiliate APIs, feeds, or partner exports after credentials and terms are verified.
-- If price evidence is absent or older than 24 hours, the candidate is rejected.
-- The existing product database and production branch are not modified by this intake tool.
-- Do not enable automatic publication until source authenticity, image rights, price freshness, duplicate detection, and rollback have independent tests.
+- No store scraping or live price retrieval.
+- No credentials, paid services, or new external integrations are required.
+- No writes to \`products.js\` or \`products-multi.js\`.
+- No automatic approval, catalog insertion, or publication.
+- Production changes remain subject to separate review and approval.

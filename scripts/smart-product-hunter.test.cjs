@@ -49,11 +49,17 @@ function validCandidate(overrides = {}) {
   };
 }
 
-test("eligible candidate enters human review only, never publication", () => {
+test("valid candidate enters mandatory human review, never approval or publication", () => {
   const result = runHunter([validCandidate()]);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.report.summary.eligibleForHumanReview, 1);
-  assert.equal(result.report.results[0].decision, "eligible_for_human_review");
+  assert.equal(result.report.summary.readyForHumanReview, 1);
+  assert.equal(result.report.results[0].decision, "needs_human_review");
+  assert.equal(result.report.results[0].mandatoryHumanReview.required, true);
+  assert.equal(result.report.results[0].mandatoryHumanReview.imageRightsAndAccuracy, "pending");
+  assert.equal(result.report.results[0].mandatoryHumanReview.warrantyTerms, "pending");
+  assert.equal(result.report.results[0].mandatoryHumanReview.returnsPolicy, "pending");
+  assert.equal(result.report.results[0].mandatoryHumanReview.sourceAuthenticity, "pending");
+  assert.equal(result.report.results[0].priceEvidence.sourceHost, "partner.example.com");
   assert.equal(result.report.automaticPublishing, false);
   assert.equal(result.report.productsDatabaseChanged, false);
 });
@@ -73,6 +79,14 @@ test("unsupported store URL is rejected", () => {
   assert.ok(result.report.results[0].reasons.includes("invalid_direct_product_url"));
 });
 
+test("Amazon short links are rejected because they are not direct product URLs", () => {
+  for (const url of ["https://amzn.to/example", "https://amzn.eu/example"]) {
+    const result = runHunter([validCandidate({ store: "amazon", url })]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.report.results[0].reasons.includes("invalid_direct_product_url"));
+  }
+});
+
 test("missing seller, warranty, stock, and review evidence are rejected", () => {
   const result = runHunter([validCandidate({
     seller: "",
@@ -88,6 +102,66 @@ test("missing seller, warranty, stock, and review evidence are rejected", () => 
   assert.ok(reasons.includes("availability_not_confirmed"));
   assert.ok(reasons.includes("missing_or_invalid_rating"));
   assert.ok(reasons.includes("missing_or_invalid_review_count"));
+});
+
+test("duplicate products by normalized store URL are rejected in both records", () => {
+  const first = validCandidate();
+  const second = validCandidate({
+    id: "sample-product-002",
+    url: "https://www.noon.com/egypt-en/sample-product/p/?utm_source=feed#details"
+  });
+  const result = runHunter([first, second]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.summary.rejected, 2);
+  for (const item of result.report.results) {
+    assert.equal(item.decision, "rejected");
+    assert.ok(item.reasons.includes("duplicate_product_in_batch"));
+  }
+});
+
+test("source evidence provenance records URL, host, and exact check time", () => {
+  const candidate = validCandidate();
+  const result = runHunter([candidate]);
+  const evidence = result.report.results[0].priceEvidence;
+  assert.equal(evidence.sourceUrl, candidate.source);
+  assert.equal(evidence.sourceHost, "partner.example.com");
+  assert.equal(evidence.checkedAt, candidate.priceCheckedAt);
+  assert.equal(evidence.sourceAuthenticity, "not_independently_verified");
+});
+
+test("invalid non-HTTPS source evidence is rejected", () => {
+  const result = runHunter([validCandidate({ source: "http://partner.example.com/item" })]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.report.results[0].reasons.includes("missing_source_evidence"));
+});
+
+
+test("duplicate store product IDs are rejected even when URLs differ", () => {
+  const first = validCandidate({ storeProductId: "NOON-123" });
+  const second = validCandidate({
+    id: "sample-product-002",
+    storeProductId: " noon-123 ",
+    url: "https://www.noon.com/egypt-en/another-product/p/"
+  });
+  const result = runHunter([first, second]);
+  assert.equal(result.status, 0, result.stderr);
+  for (const item of result.report.results) {
+    assert.equal(item.decision, "rejected");
+    assert.ok(item.reasons.includes("duplicate_product_in_batch"));
+  }
+});
+
+test("same URL on different stores is not treated as a cross-store duplicate", () => {
+  const first = validCandidate();
+  const second = validCandidate({
+    id: "sample-product-002",
+    store: "amazon",
+    url: "https://www.amazon.eg/dp/B0EXAMPLE01"
+  });
+  const result = runHunter([first, second]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.summary.readyForHumanReview, 2);
+  assert.equal(result.report.summary.rejected, 0);
 });
 
 test("malformed JSON input fails closed", () => {
