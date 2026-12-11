@@ -105,7 +105,7 @@ function evaluate(candidate, now, duplicateSet) {
 
   if (!candidate.id || !/^[a-z0-9][a-z0-9-]{2,79}$/i.test(candidate.id)) reasons.push("invalid_id");
   if (typeof candidate.name !== "string" || candidate.name.trim().length < 4) reasons.push("missing_name");
-  if (!ALLOWED_HOSTS[store]) reasons.push("unsupported_store");
+  if (!Object.hasOwn(ALLOWED_HOSTS, store)) reasons.push("unsupported_store");
   if (!validStoreUrl(candidate.url, store)) reasons.push("invalid_direct_product_url");
   if (!imageHost) reasons.push("invalid_image_url");
   if (!Number.isFinite(price) || price <= 0) reasons.push("missing_or_invalid_price");
