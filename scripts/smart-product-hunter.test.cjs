@@ -180,3 +180,52 @@ test("malformed JSON input fails closed", () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+
+test("prototype store names are rejected without aborting the batch", () => {
+  const result = runHunter([
+    validCandidate({ store: "constructor" }),
+    validCandidate({ id: "sample-product-002" })
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.summary.received, 2);
+  assert.ok(result.report.results[0].reasons.includes("unsupported_store"));
+  assert.equal(result.report.results[1].decision, "needs_human_review");
+});
+
+test("store homepages and category pages are not accepted as product URLs", () => {
+  const cases = [
+    { store: "amazon", url: "https://www.amazon.eg/" },
+    { store: "noon", url: "https://www.noon.com/egypt-en/electronics/" },
+    { store: "jumia", url: "https://www.jumia.com.eg/" }
+  ];
+  for (const candidate of cases) {
+    const result = runHunter([validCandidate(candidate)]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.report.results[0].reasons.includes("invalid_direct_product_url"));
+  }
+});
+
+test("numeric evidence rejects booleans, arrays, and objects without aborting batch processing", () => {
+  const malformed = [
+    validCandidate({ price: true }),
+    validCandidate({ id: "sample-product-002", rating: [4.5] }),
+    validCandidate({ id: "sample-product-003", reviewCount: true })
+  ];
+  const result = runHunter(malformed);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.summary.received, 3);
+  assert.equal(result.report.summary.readyForHumanReview, 0);
+  assert.ok(result.report.results[0].reasons.includes("missing_or_invalid_price"));
+  assert.ok(result.report.results[1].reasons.includes("missing_or_invalid_rating"));
+  assert.ok(result.report.results[2].reasons.includes("missing_or_invalid_review_count"));
+});
+
+test("strict numeric strings remain supported for price, rating, and review count", () => {
+  const result = runHunter([validCandidate({ price: "1250.50", rating: "4.5", reviewCount: "120" })]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.results[0].decision, "needs_human_review");
+  assert.equal(result.report.results[0].price, 1250.5);
+  assert.equal(result.report.results[0].rating, 4.5);
+  assert.equal(result.report.results[0].reviewCount, 120);
+});
