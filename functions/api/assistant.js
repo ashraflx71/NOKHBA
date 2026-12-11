@@ -1,12 +1,6 @@
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const CORE_AI_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
-const MAX_OUTPUT_TOKENS = 650;
-const SYSTEM_PROMPT = "أنت مساعد عربي داخل موقع نخبة NOKHBA المصري. أجب بالعربية الواضحة والعملية. ساعد في كتابة الأفكار والإعلانات وأوصاف المنتجات. لا تختلق أسعارًا أو تقييمات أو مواصفات أو روابط أو حقائق عن منتج لم يذكرها المستخدم. إذا نقصت البيانات فاذكر ذلك بوضوح. اجعل الإجابة موجزة ومنظمة، ولا تدّع أنك تحققت من معلومات مباشرة.";
-
-// Small per-isolate safety throttle. The central gateway also enforces a
-// credential-scoped global limit when NOKHBA_APP_KEY is configured.
-const recentRequests = new Map();
+const MAX_BODY_BYTES = 4 * 1024;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -18,10 +12,39 @@ function json(data, status = 200) {
   });
 }
 
-function allowLocalAI(request, env) {
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return false;
-  return Boolean(env.AI && typeof env.AI.run === "function");
+
+async function readBoundedJson(request) {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength !== null &&
+      (!/^[0-9]+$/.test(declaredLength) || !Number.isSafeInteger(Number(declaredLength)) ||
+       Number(declaredLength) > MAX_BODY_BYTES)) {
+    return { error: "حجم الطلب أكبر من المسموح.", status: 413 };
+  }
+  if (!request.body) return { error: "الطلب فارغ.", status: 400 };
+  try {
+    const reader = request.body.getReader();
+    const chunks = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { error: "حجم الطلب أكبر من المسموح.", status: 413 };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return { body: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) };
+  } catch {
+    return { error: "تعذر قراءة الطلب بصيغة JSON صحيحة.", status: 400 };
+  }
 }
 
 async function runCentralGateway(prompt, env) {
@@ -38,7 +61,8 @@ async function runCentralGateway(prompt, env) {
         { role: "user", content: prompt }
       ]
     }),
-    redirect: "manual"
+    redirect: "manual",
+    signal: AbortSignal.timeout(45_000)
   });
 
   const data = await response.json().catch(() => ({}));
@@ -47,7 +71,7 @@ async function runCentralGateway(prompt, env) {
     const error = new Error(response.status === 429
       ? "وصل المساعد إلى حد الاستخدام المؤقت. حاول بعد قليل."
       : "تعذر الاتصال ببوابة الذكاء الاصطناعي المركزية. حاول لاحقًا.");
-    error.status = response.status === 429 ? 429 : 502;
+    error.status = response.status === 429 ? 429 : response.status === 503 ? 503 : 502;
     throw error;
   }
 
@@ -62,11 +86,17 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "الطلب غير مسموح من هذا المصدر." }, 403);
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "تعذر قراءة الطلب. حاول مرة أخرى." }, 400);
+  const contentType = request.headers.get("content-type") || "";
+  const mediaType = contentType.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
+  }
+
+  const parsed = await readBoundedJson(request);
+  if (parsed.error) return json({ error: parsed.error }, parsed.status);
+  const body = parsed.body;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "صيغة الطلب غير صحيحة." }, 400);
   }
 
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
@@ -75,55 +105,18 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "الطلب طويل جدًا. اختصره إلى 1800 حرف." }, 413);
   }
 
-  // Central gateway is preferred whenever its server-side credential exists.
-  // Direct Workers AI remains available only during the unconfigured rollout.
-  const useCentralGateway = typeof env.NOKHBA_APP_KEY === "string" &&
-    env.NOKHBA_APP_KEY.length > 0;
-  if (!useCentralGateway && !allowLocalAI(request, env)) {
+  // Fail closed: never bypass the central credential, authentication, or
+  // global rate limiter with a direct Workers AI fallback.
+  if (typeof env.NOKHBA_APP_KEY !== "string" || env.NOKHBA_APP_KEY.length === 0) {
     return json({
-      error: "لم يتم إعداد بوابة الذكاء الاصطناعي أو ربط Workers AI الاحتياطي بالموقع."
+      error: "بوابة الذكاء الاصطناعي المركزية غير مهيأة لهذا الموقع. يرجى المحاولة لاحقًا."
     }, 503);
   }
 
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const now = Date.now();
-  const windowMs = 10 * 60 * 1000;
-  const limit = 10;
-  const timestamps = (recentRequests.get(ip) || []).filter(t => now - t < windowMs);
-  if (timestamps.length >= limit) {
-    return json({ error: "وصلت إلى حد الاستخدام المؤقت. انتظر قليلًا ثم حاول مجددًا." }, 429);
-  }
-  timestamps.push(now);
-  recentRequests.set(ip, timestamps);
-  if (recentRequests.size > 500) {
-    for (const [key, values] of recentRequests) {
-      if (!values.length || now - values[values.length - 1] >= windowMs) recentRequests.delete(key);
-    }
-  }
+
 
   try {
-    if (useCentralGateway) {
-      return json({ answer: await runCentralGateway(prompt, env) });
-    }
-
-    const result = await env.AI.run(MODEL, {
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: prompt }
-      ],
-      max_tokens: MAX_OUTPUT_TOKENS,
-      temperature: 0.6
-    });
-
-    const answer = typeof result === "string"
-      ? result
-      : (result?.response || result?.output_text || result?.result || "");
-
-    if (!answer || typeof answer !== "string") {
-      return json({ error: "لم يصل رد واضح من النموذج. حاول مرة أخرى." }, 502);
-    }
-
-    return json({ answer });
+    return json({ answer: await runCentralGateway(prompt, env) });
   } catch (error) {
     return json({
       error: error instanceof Error && error.message
@@ -134,5 +127,5 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet() {
-  return json({ status: "NOKHBA AI endpoint ready", model: MODEL }, 200);
+  return json({ status: "NOKHBA AI endpoint ready; central gateway required" }, 200);
 }
