@@ -34,8 +34,16 @@ jobs:
         run: node --check scripts/smart-product-hunter.cjs
       - name: Run automated safety tests
         run: node --test scripts/smart-product-hunter.test.cjs
-      - name: Run safe intake with empty starter queue
-        run: node scripts/smart-product-hunter.cjs
+      - name: Run safe intake and independently verify catalog integrity
+        run: |
+          before="$(sha256sum products.js products-multi.js)"
+          node scripts/smart-product-hunter.cjs
+          after="$(sha256sum products.js products-multi.js)"
+          if [ "$before" != "$after" ]; then
+            echo "::error::Smart Product Hunter modified a live product catalog file."
+            exit 1
+          fi
+          echo "Independent catalog integrity check passed."
       - name: Confirm no live catalog mutation
         run: |
           node -e "const r=require('./nokhba-hunter-review.json'); if(r.productsDatabaseChanged || r.automaticPublishing || r.liveStoreAccess) process.exit(1); if(r.summary.received !== 0) process.exit(1); console.log('Safe intake guard passed.');"
