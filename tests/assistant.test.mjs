@@ -93,6 +93,37 @@ test("rejects oversized assistant request bodies before contacting the central g
   }
 });
 
+
+test("returns a controlled Arabic timeout response without masking other gateway errors", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new DOMException("timed out", "TimeoutError"); };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(),
+      env: { NOKHBA_APP_KEY: "nokhba-test-credential-value-long-enough-32" }
+    });
+    assert.equal(response.status, 504);
+    assert.equal((await response.json()).error, "استغرق الاتصال بالمساعد وقتًا أطول من المعتاد. حاول مرة أخرى.");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("preserves the existing gateway rate-limit response", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: "limited" }), { status: 429 });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(),
+      env: { NOKHBA_APP_KEY: "nokhba-test-credential-value-long-enough-32" }
+    });
+    assert.equal(response.status, 429);
+    assert.match((await response.json()).error, /حد الاستخدام المؤقت/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("rejects JSON null, arrays, and scalar bodies without throwing", async () => {
   for (const body of ["null", "[]", "42", '"text"']) {
     const response = await onRequestPost({
