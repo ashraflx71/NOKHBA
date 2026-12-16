@@ -116,11 +116,14 @@ export async function onRequestPost({ request, env }) {
   try {
     return json({ answer: await runCentralGateway(prompt, env) });
   } catch (error) {
+    const isTimeout = error?.name === "TimeoutError";
     return json({
-      error: error instanceof Error && error.message
-        ? error.message
-        : "تعذر تشغيل المساعد الآن. حاول مرة أخرى."
-    }, Number.isInteger(error?.status) ? error.status : 502);
+      error: isTimeout
+        ? "استغرق الاتصال بالمساعد وقتًا أطول من المعتاد. حاول مرة أخرى."
+        : error instanceof Error && error.message
+          ? error.message
+          : "تعذر تشغيل المساعد الآن. حاول مرة أخرى."
+    }, isTimeout ? 504 : Number.isInteger(error?.status) ? error.status : 502);
   }
 }
 
