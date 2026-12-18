@@ -442,10 +442,15 @@
         target.alt
       );
 
-      const card = target.closest(".product-card");
+      const container = target.closest(".product-image-container");
 
-      if (card) {
-        card.remove();
+      if (container) {
+        const fallback = document.createElement("div");
+        fallback.className = "product-image-fallback";
+        fallback.setAttribute("role", "img");
+        fallback.setAttribute("aria-label", "صورة المنتج غير متاحة حاليا");
+        fallback.textContent = "الصورة غير متاحة حاليا";
+        target.replaceWith(fallback);
       }
 
       updateVisibleCount();
