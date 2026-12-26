@@ -637,6 +637,21 @@
 
   }
 
+  /* DESCRIPTION SAFETY
+     Remove embedded historical price claims from descriptions so hiding
+     the dedicated price field cannot leave stale amounts visible.
+  */
+
+  function sanitizeDescription(value) {
+    const sentences = String(value || "").split(/(?<=[.!؟])\\s+/);
+    return sentences
+      .filter(sentence =>
+        !/(?:السعر\\s+(?:المسجل|المعروض|وقت\\s+المراجعة)|[\\d,]+\\s*جنيه)/i.test(sentence)
+      )
+      .join(" ")
+      .trim();
+  }
+
   /* PRODUCT CARD */
 
   function createCard(product, selectedStore) {
@@ -655,7 +670,7 @@
     const name = escapeHTML(product.name);
 
     const description = escapeHTML(
-      product.description ||
+      sanitizeDescription(product.description) ||
       "اكتشف تفاصيل المنتج في المتجر."
     );
 
