@@ -1,0 +1,51 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+const match = source.match(/function hasFreshPriceVerification\(product\) \{[\s\S]*?\n  \}/);
+assert.ok(match, "app.js must define hasFreshPriceVerification");
+
+const fixedNow = Date.parse("2026-12-26T12:00:00.000Z");
+class FixedDate extends Date {
+  static now() { return fixedNow; }
+}
+
+const isFresh = vm.runInNewContext("(" + match[0] + ")", {
+  Date: FixedDate
+});
+
+const ago = milliseconds => new Date(fixedNow - milliseconds).toISOString();
+const ahead = milliseconds => new Date(fixedNow + milliseconds).toISOString();
+
+test("hides a price with no verification timestamp", () => {
+  assert.equal(isFresh({}), false);
+});
+
+test("hides a price with an invalid timestamp", () => {
+  assert.equal(isFresh({ priceCheckedAt: "not-a-date" }), false);
+});
+
+test("accepts a verification within the last 24 hours", () => {
+  assert.equal(isFresh({ priceCheckedAt: ago(23 * 60 * 60 * 1000) }), true);
+});
+
+test("accepts the exact 24-hour boundary", () => {
+  assert.equal(isFresh({ priceCheckedAt: ago(24 * 60 * 60 * 1000) }), true);
+});
+
+test("rejects a verification older than 24 hours", () => {
+  assert.equal(isFresh({ priceCheckedAt: ago(24 * 60 * 60 * 1000 + 1) }), false);
+});
+
+test("accepts the alternate priceVerifiedAt field and small clock skew", () => {
+  assert.equal(isFresh({ priceVerifiedAt: ahead(5 * 60 * 1000) }), true);
+});
+
+test("rejects timestamps more than five minutes in the future", () => {
+  assert.equal(isFresh({ priceCheckedAt: ahead(5 * 60 * 1000 + 1) }), false);
+});
