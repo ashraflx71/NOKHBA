@@ -643,10 +643,10 @@
   */
 
   function sanitizeDescription(value) {
-    const sentences = String(value || "").split(/(?<=[.!؟])\\s+/);
+    const sentences = String(value || "").split(/(?<=[.!؟])\s+/);
     return sentences
       .filter(sentence =>
-        !/(?:السعر\\s+(?:المسجل|المعروض|وقت\\s+المراجعة)|[\\d,]+\\s*جنيه)/i.test(sentence)
+        !/(?:السعر\s+(?:المسجل|المعروض|وقت\s+المراجعة)|[\d,]+\s*جنيه)/i.test(sentence)
       )
       .join(" ")
       .trim();
