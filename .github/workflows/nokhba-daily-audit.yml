@@ -1,6 +1,8 @@
 name: NOKHBA Daily Automation Audit
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   schedule:
@@ -29,6 +31,9 @@ jobs:
         run: |
           node --check products.js
           node --check products-multi.js
+
+      - name: Test price verification display policy
+        run: node --test scripts/price-freshness.test.cjs
 
       - name: Audit product records
         run: |
