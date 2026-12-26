@@ -524,9 +524,43 @@
     );
   }
 
-  /* PRICE FORMATTING */
+  /* PRICE FORMATTING
+     Never display an unverified or stale price.
+     Data sources must provide priceCheckedAt or priceVerifiedAt
+     as a parseable timestamp no older than 24 hours.
+  */
+
+  function hasFreshPriceVerification(product) {
+
+    const checkedAt =
+      product.priceCheckedAt ||
+      product.priceVerifiedAt;
+
+    if (
+      typeof checkedAt !== "string" ||
+      !checkedAt.trim()
+    ) {
+      return false;
+    }
+
+    const checkedTime = Date.parse(checkedAt);
+
+    if (!Number.isFinite(checkedTime)) {
+      return false;
+    }
+
+    const age = Date.now() - checkedTime;
+    const maxAge = 24 * 60 * 60 * 1000;
+    const allowedClockSkew = 5 * 60 * 1000;
+
+    return age >= -allowedClockSkew && age <= maxAge;
+  }
 
   function formatPrice(product) {
+
+    if (!hasFreshPriceVerification(product)) {
+      return "";
+    }
 
     const rawPrice = product.price;
 
