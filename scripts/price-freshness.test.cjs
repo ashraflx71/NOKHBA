@@ -7,21 +7,21 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
-const match = source.match(/function hasFreshPriceVerification\(product\) \{[\s\S]*?\n  \}/);
-assert.ok(match, "app.js must define hasFreshPriceVerification");
+const freshnessMatch = source.match(/function hasFreshPriceVerification\(product\) \{[\s\S]*?\n  \}/);
+assert.ok(freshnessMatch, "app.js must define hasFreshPriceVerification");
+
+const sanitizeMatch = source.match(/function sanitizeDescription\(value\) \{[\s\S]*?\n  \}/);
+assert.ok(sanitizeMatch, "app.js must define sanitizeDescription");
 
 const fixedNow = Date.parse("2026-12-26T12:00:00.000Z");
 class FixedDate extends Date {
   static now() { return fixedNow; }
 }
 
-const isFresh = vm.runInNewContext("(" + match[0] + ")", {
+const isFresh = vm.runInNewContext("(" + freshnessMatch[0] + ")", {
   Date: FixedDate
-});\n\nconst sanitizeMatch = source.match(/function sanitizeDescription\\(value\\) \\{[\\s\\S]*?\\n  \\}/);
-assert.ok(sanitizeMatch, "app.js must define sanitizeDescription");
+});
 const sanitizeDescription = vm.runInNewContext("(" + sanitizeMatch[0] + ")", {});
-
-
 
 const ago = milliseconds => new Date(fixedNow - milliseconds).toISOString();
 const ahead = milliseconds => new Date(fixedNow + milliseconds).toISOString();
