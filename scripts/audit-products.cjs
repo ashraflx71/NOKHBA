@@ -119,7 +119,7 @@ for (const p of approved) {
       if (!p.priceCheckedAt) {
         unverifiedPriceNames.push(label);
       } else {
-        const checkedAt = Date.parse(p.priceCheckedAt);
+        const checkedAt = Date.parse(p.priceCheckedAt || p.priceVerifiedAt || "");
         if (!Number.isFinite(checkedAt)) {
           issues.push(label + ": invalid priceCheckedAt date");
         } else if (checkedAt > now + 86400000) {
@@ -137,11 +137,11 @@ const reviewQueue = approved.map(p => {
   const price = rawPrice === null || rawPrice === undefined || rawPrice === ""
     ? null
     : Number(String(rawPrice).replace(/,/g, ""));
-  const checkedAt = p.priceCheckedAt ? Date.parse(p.priceCheckedAt) : NaN;
+  const checkedAt = Date.parse(p.priceCheckedAt || p.priceVerifiedAt || "");
   const reasons = [];
   if (price === null || !Number.isFinite(price) || price <= 0) {
     reasons.push("missing_price");
-  } else if (!Number.isFinite(checkedAt) || now - checkedAt > 86400000 || checkedAt > now + 86400000) {
+  } else if (!Number.isFinite(checkedAt) || now - checkedAt > 86400000 || checkedAt < now - 86400000 || checkedAt > now + 300000) {
     reasons.push("price_verification_needed");
   }
   return {
