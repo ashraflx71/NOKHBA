@@ -41,6 +41,9 @@ jobs:
       - name: Run product approval regression test
         run: node --test test/product-approval.test.mjs
 
+      - name: Run affiliate partner regression test
+        run: node --test test/affiliate-links.test.mjs
+
       - name: Verify essential site files
         run: |
           test -s index.html
