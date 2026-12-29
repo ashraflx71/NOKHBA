@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
-const match = source.match(/function isApproved\\(product\\)\\s*\\{[\\s\\S]*?\\n  \\}/);
+const match = source.match(/function isApproved\(product\)\s*\{[\s\S]*?\n  \}/);
 assert.ok(match, "product approval function exists");
 const isApproved = vm.runInNewContext("(" + match[0] + ")");
 
