@@ -225,12 +225,7 @@
       return false;
     }
 
-    // المحافظة على توافق المنتجات القديمة.
-
-    if (!status) {
-      return true;
-    }
-
+    // Fail closed: records without an explicit approval status stay hidden.
     return false;
   }
 
