@@ -38,6 +38,9 @@ jobs:
       - name: Run central AI contract regression test
         run: node --test test/assistant-core-contract.test.mjs
 
+      - name: Run product approval regression test
+        run: node --test test/product-approval.test.mjs
+
       - name: Verify essential site files
         run: |
           test -s index.html
