@@ -100,7 +100,9 @@ self.addEventListener("activate", event => {
             key.startsWith("nokhba-") &&
             key !== CACHE_NAME &&
             !key.startsWith("nokhba-games-shell-") &&
-            !key.startsWith("nokhba-challenge-")
+            !key.startsWith("nokhba-challenge-") &&
+            !key.startsWith("nokhba-memory-") &&
+            !key.startsWith("nokhba-backgammon-")
           )
           .map(key => caches.delete(key))
       );
