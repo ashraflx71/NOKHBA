@@ -59,20 +59,24 @@ footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:22px;line-hei
   <div class="message" id="message" role="status" aria-live="polite">ابدأ برمي نرد البداية.</div>
   <div class="controls">
     <button class="primary" id="roll" type="button">🎲 رمي النرد</button>
+    <button id="mode" type="button">اللعب ضد الكمبيوتر: متوقف</button>
+    <select id="difficulty" aria-label="مستوى الكمبيوتر"><option value="beginner">مبتدئ</option><option value="medium">متوسط</option><option value="advanced" selected>متقدم</option></select>
     <button id="pass" type="button" hidden>تمرير الدور</button>
     <button id="new" type="button">لعبة جديدة</button>
   </div>
-  <div class="help"><strong>طريقة اللعب:</strong> الأحمر يتحرك من النقطة ١ إلى ٢٤، والعاجي من ٢٤ إلى ١. لا يمكن الوقوف على نقطة يشغلها حجرا خصم أو أكثر. إذا ضربت حجراً منفرداً ينتقل إلى الحاجز ويجب إدخاله أولاً. بعد جمع أحجارك الخمسة عشر في ربعك الأخير يمكنك إخراجها. اضغط على حجر لاختياره ثم على نقطة الوصول المضيئة. هذه نسخة محلية للاعبين على الجهاز نفسه.</div>
+  <div class="help"><strong>طريقة اللعب:</strong> الأحمر يتحرك من النقطة ١ إلى ٢٤، والعاجي من ٢٤ إلى ١. لا يمكن الوقوف على نقطة يشغلها حجرا خصم أو أكثر. إذا ضربت حجراً منفرداً ينتقل إلى الحاجز ويجب إدخاله أولاً. بعد جمع أحجارك الخمسة عشر في ربعك الأخير يمكنك إخراجها. اضغط على حجر لاختياره ثم على نقطة الوصول المضيئة. يمكن اللعب محلياً بين لاعبين أو تفعيل خصم الكمبيوتر بثلاثة مستويات. أنت الأحمر والكمبيوتر العاجي عند تفعيل الوضع.</div>
   <footer>© NOKHBA GAMES · تُحفظ حالة الجولة محلياً على هذا الجهاز.</footer>
 </main>
 <script type="module">
 import {createInitialState,legalTurnSequences,applyMove,hasWon,pipCount} from "./engine.js";
+import {chooseComputerSequence} from "./ai.js";
 const $ = id => document.getElementById(id);
 const players = ["الأحمر","العاجي"];
 let state = createInitialState(), dice = [], plans = [], selected = undefined, phase = "opening", message = "ابدأ برمي نرد البداية.";
+let playVsComputer = false, computerPending = false, computerLevel = "advanced";
 const copy = value => JSON.parse(JSON.stringify(value));
-function save(){try{localStorage.setItem("nokhbaTawlaSave",JSON.stringify({state,dice,plans,phase,message}));}catch{}}
-function restore(){try{const raw=localStorage.getItem("nokhbaTawlaSave");if(!raw)return;const s=JSON.parse(raw);if(s&&Array.isArray(s.state?.board)&&s.state.board.length===24&&Array.isArray(s.state.bar)&&Array.isArray(s.state.off)&&[0,1].includes(s.state.turn)&&["opening","roll","playing","over"].includes(s.phase)){state=s.state;dice=s.dice||[];plans=s.plans||[];phase=s.phase;message=s.message||message;}}catch{}}
+function save(){try{localStorage.setItem("nokhbaTawlaSave",JSON.stringify({state,dice,plans,phase,message,playVsComputer,computerLevel}));}catch{}}
+function restore(){try{const raw=localStorage.getItem("nokhbaTawlaSave");if(!raw)return;const s=JSON.parse(raw);if(s&&Array.isArray(s.state?.board)&&s.state.board.length===24&&Array.isArray(s.state.bar)&&Array.isArray(s.state.off)&&[0,1].includes(s.state.turn)&&["opening","roll","playing","over"].includes(s.phase)){state=s.state;dice=s.dice||[];plans=s.plans||[];phase=s.phase;message=s.message||message;playVsComputer=Boolean(s.playVsComputer);computerLevel=["beginner","medium","advanced"].includes(s.computerLevel)?s.computerLevel:"advanced";}}catch{}}
 function firstMoves(){const map=new Map();for(const p of plans){if(p.length){const m=p[0];map.set(JSON.stringify([m.from,m.to,m.die]),m);}}return [...map.values()];}
 function sameSource(a,b){return a===b.from;}
 function possibleForSource(source){return firstMoves().filter(m=>sameSource(source,m));}
@@ -86,6 +90,8 @@ function render(){
   $("bar0").classList.toggle("active",selected===null&&state.turn===0);$("bar1").classList.toggle("active",selected===null&&state.turn===1);
   $("bar0").disabled=phase!=="playing"||state.turn!==0||state.bar[0]===0;$("bar1").disabled=phase!=="playing"||state.turn!==1||state.bar[1]===0;
   $("roll").disabled=!(phase==="opening"||phase==="roll");$("pass").hidden=phase!=="playing"||firstMoves().length>0;$("new").disabled=false;
+  $("mode").textContent=playVsComputer?"اللعب ضد الكمبيوتر: مفعّل":"اللعب ضد الكمبيوتر: متوقف";$("mode").classList.toggle("primary",playVsComputer);
+  $("difficulty").disabled=!playVsComputer;$("difficulty").value=computerLevel;
   const board=$("board");board.innerHTML="";
   const order=[...Array(12)].map((_,i)=>23-i).concat([...Array(12)].map((_,i)=>i));
   const moves=firstMoves();
@@ -105,12 +111,13 @@ function beginTurnRoll(){
   if(phase==="opening"){
     if(a===b){dice=[];setMessage("تعادل في رمية البداية؛ أعد الرمي.");render();return;}
     state.turn=a>b?0:1;dice=[a,b];plans=legalTurnSequences(state,state.turn,dice);phase="playing";
-    setMessage(players[state.turn]+" يبدأ الجولة بنتيجة "+a+" و"+b+".");if(!plans.length)setMessage("لا توجد حركة قانونية؛ مرّر الدور.");render();return;
+    setMessage(players[state.turn]+" يبدأ الجولة بنتيجة "+a+" و"+b+".");if(!plans.length)setMessage("لا توجد حركة قانونية؛ مرّر الدور.");render();scheduleComputerTurn();return;
   }
   dice=a===b?[a,a,a,a]:[a,b];plans=legalTurnSequences(state,state.turn,dice);selected=undefined;phase="playing";
   setMessage("نتيجة النرد: "+a+" و"+b+". اختر حجراً ثم نقطة الوصول المضيئة.");
   if(!plans.length)setMessage("لا توجد حركة قانونية بهذا النرد؛ مرّر الدور.");
   render();
+  scheduleComputerTurn();
 }
 function pointClick(point){
   if(phase!=="playing")return;
@@ -136,8 +143,23 @@ function perform(move){
   else setMessage(move.to==="off"?"أخرجت حجراً بنجاح. أكمل النقلات المتاحة.": "حركة صحيحة. أكمل النقلات المتاحة.");
   render();
 }
-function nextTurn(){const winner=state.turn;state.turn=1-winner;dice=[];plans=[];selected=undefined;phase="roll";setMessage("انتهى دور "+players[winner]+". الدور الآن على "+players[state.turn]+".");}
+function nextTurn(){const winner=state.turn;state.turn=1-winner;dice=[];plans=[];selected=undefined;phase="roll";setMessage("انتهى دور "+players[winner]+". الدور الآن على "+players[state.turn]+".");scheduleComputerTurn();}
 function newGame(){state=createInitialState();dice=[];plans=[];selected=undefined;phase="opening";setMessage("لعبة جديدة. ارمِ نرد البداية لتحديد اللاعب الأول.");render();}
+function runComputerTurn(){
+  if(!playVsComputer||state.turn!==1||phase!=="playing")return;
+  if(!firstMoves().length){nextTurn();render();return;}
+  const sequence=chooseComputerSequence(state,1,dice,computerLevel,plans);
+  if(!sequence.length){nextTurn();render();return;}
+  setMessage("الكمبيوتر يفكر وينفذ حركته…");
+  for(const move of sequence){if(phase!=="playing"||state.turn!==1)break;perform(move);}
+}
+function scheduleComputerTurn(){
+  if(!playVsComputer||state.turn!==1||phase==="over"||phase==="opening"||computerPending)return;
+  computerPending=true;
+  setTimeout(()=>{computerPending=false;if(!playVsComputer||state.turn!==1||phase==="over")return;if(phase==="roll"){computerPending=true;beginTurnRoll();computerPending=false;}if(phase==="playing")runComputerTurn();},450);
+}
+$("mode").addEventListener("click",()=>{playVsComputer=!playVsComputer;setMessage(playVsComputer?"تم تفعيل اللعب ضد الكمبيوتر؛ أنت الأحمر والكمبيوتر العاجي.":"تم إيقاف اللعب ضد الكمبيوتر؛ اللعب المحلي متاح للاعبين.");render();scheduleComputerTurn();});
+$("difficulty").addEventListener("change",event=>{computerLevel=event.target.value;save();});
 $("roll").addEventListener("click",beginTurnRoll);$("new").addEventListener("click",newGame);$("pass").addEventListener("click",()=>{if(phase==="playing"&&!firstMoves().length){nextTurn();render();}});
 $("bar0").addEventListener("click",()=>selectBar(0));$("bar1").addEventListener("click",()=>selectBar(1));
 restore();render();
