@@ -1,0 +1,73 @@
+name: NOKHBA Games Checks
+
+on:
+  push:
+    branches:
+      - feature/nokhba-games-portal
+      - main
+    paths:
+      - "index.html"
+      - "games/**"
+      - ".github/workflows/games-check.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "games/**"
+      - ".github/workflows/games-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-games:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate manifests, links, scripts and offline cache isolation
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+
+          const read = path => readFile(path, 'utf8');
+          const main = await read('index.html');
+          const portal = await read('games/index.html');
+          const portalManifest = JSON.parse(await read('games/manifest.json'));
+          const challenge = await read('games/nokhba-challenge/index.html');
+          const challengeManifest = JSON.parse(await read('games/nokhba-challenge/manifest.json'));
+          const portalSW = await read('games/sw.js');
+          const challengeSW = await read('games/nokhba-challenge/sw.js');
+
+          assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
+          assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
+          assert.equal(portalManifest.display, 'standalone');
+          assert.equal(challengeManifest.display, 'standalone');
+          assert.equal(portalManifest.lang, 'ar');
+          assert.equal(challengeManifest.lang, 'ar');
+          assert.equal(portalManifest.start_url, './');
+          assert.equal(challengeManifest.start_url, './');
+
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW]]) {
+            assert.doesNotThrow(() => new Function(source), label + ' syntax');
+            assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
+            assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
+          }
+
+          const script = challenge.match(/<script>([\s\S]*?)<\/script>/i);
+          assert.ok(script, 'challenge script must exist');
+          assert.doesNotThrow(() => new Function(script[1]), 'challenge JavaScript syntax');
+          assert.match(challenge, /localStorage\.setItem\("nokhbaChallengeBest"/, 'best score must persist locally');
+          assert.match(challenge, /beforeinstallprompt/, 'install prompt handling must exist');
+          assert.match(challenge, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/, 'challenge must register its service worker');
+
+          for (const path of ['icon-192.png', 'icon-512.png']) {
+            const { access } = await import('node:fs/promises');
+            await access(path);
+          }
+          console.log('NOKHBA Games static checks passed.');
+          NODE
