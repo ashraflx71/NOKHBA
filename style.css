@@ -481,15 +481,27 @@ img {
 .product-image-fallback {
   width: 100%;
   min-height: 220px;
-
-  display: grid;
-  place-items: center;
-
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   color: var(--gold-dark);
-  font-size: 24px;
+  text-align: center;
+  font-size: 14px;
   font-weight: bold;
-
   background: var(--cream);
+}
+
+.product-image-fallback-icon {
+  font-size: 46px;
+  line-height: 1;
+}
+
+.product-image-fallback-label {
+  max-width: 240px;
+  line-height: 1.7;
 }
 
 /* PRODUCT INFORMATION */
