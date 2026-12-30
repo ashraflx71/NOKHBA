@@ -69,9 +69,13 @@ const bank = [
 {category:"language",question:"ما جمع كلمة (كتاب)؟",options:["كتابات","كتب","كتابون","مكتبات"],answer:1,explain:"جمع كتاب هو كُتُب."},
 {category:"language",question:"ما اللغة التي نزل بها القرآن الكريم؟",options:["العبرية","السريانية","العربية","الفارسية"],answer:2,explain:"نزل القرآن الكريم باللغة العربية."},
 {category:"language",question:"ما مرادف كلمة (شجاع)؟",options:["جبان","مقدام","متردد","هادئ"],answer:1,explain:"مقدام تعني جريئاً وشجاعاً."},
+{category:"language",question:"ما نوع كلمة (يكتب)؟",options:["اسم","فعل","حرف","صفة"],answer:1,explain:"يكتب فعل مضارع."},
+{category:"language",question:"ما ضد كلمة (الكرم)؟",options:["الجود","البخل","العطاء","السخاء"],answer:1,explain:"البخل هو ضد الكرم."},
 {category:"sports",question:"كم لاعباً يشارك من كل فريق داخل ملعب كرة القدم؟",options:["9","10","11","12"],answer:2,explain:"يبدأ فريق كرة القدم المباراة بأحد عشر لاعباً."},
 {category:"sports",question:"ما الرياضة التي تستخدم فيها مضارب وريشة؟",options:["التنس","الريشة الطائرة","الاسكواش","تنس الطاولة"],answer:1,explain:"تُستخدم المضارب لضرب الريشة في رياضة الريشة الطائرة."},
-{category:"sports",question:"كم نقطة تُحتسب للفوز بالشوط في التنس التقليدي بعد حسمه؟",options:["15","30","40","لا توجد نقاط ثابتة"],answer:3,explain:"يُحسم الشوط بنظام 15 و30 و40 ثم نقطة الفوز، وليس بعدد ثابت من النقاط."}
+{category:"sports",question:"كم نقطة تُحتسب للفوز بالشوط في التنس التقليدي بعد حسمه؟",options:["15","30","40","لا توجد نقاط ثابتة"],answer:3,explain:"يُحسم الشوط بنظام 15 و30 و40 ثم نقطة الفوز، وليس بعدد ثابت من النقاط."},
+{category:"sports",question:"ما المسافة الرسمية بين نقطتي المرمى في كرة القدم؟",options:["5.32 متر","7.32 متر","8.32 متر","9.32 متر"],answer:1,explain:"عرض المرمى الرسمي 7.32 متر."},
+{category:"sports",question:"في أي رياضة تُستخدم كلمة (ضربة إرسال) بكثرة؟",options:["التنس","المصارعة","الجمباز","الجري"],answer:0,explain:"تبدأ النقطة في رياضة التنس بضربة الإرسال."}
 ];
 let round=[],index=0,score=0,streak=0,seconds=20,timer=null,answered=false,history=[];
 function show(id){["setup","play","result"].forEach(name=>$(name).classList.toggle("hidden",name!==id));}
