@@ -103,6 +103,7 @@ self.addEventListener("activate", event => {
             !key.startsWith("nokhba-challenge-") &&
             !key.startsWith("nokhba-memory-") &&
             !key.startsWith("nokhba-puzzle-") &&
+            !key.startsWith("nokhba-block-puzzle-") &&
             !key.startsWith("nokhba-billiards-") &&
             !key.startsWith("nokhba-domino-") &&
             !key.startsWith("nokhba-snakes-ladders-") &&
