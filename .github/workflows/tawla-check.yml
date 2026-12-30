@@ -33,6 +33,7 @@ jobs:
           assert.match(html, /serviceWorker\.register\("\.\/sw\.js"\)/);
           assert.match(html, /NOKHBA_TAWLA_TESTS/);
           assert.match(sw, /nokhba-tawla-/);
+          assert.match(sw, /\.\/ai\.js/);
           assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/);
           assert.match(sw, /request\.method !== "GET"/);
           assert.doesNotThrow(() => new Function(sw));
