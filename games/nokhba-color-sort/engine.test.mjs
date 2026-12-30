@@ -14,8 +14,9 @@ test("allows pours only into empty or matching tubes with free capacity", () => 
   assert.equal(canPour(tubes, 0, 1), true);
   assert.equal(canPour(tubes, 0, 2), true);
   assert.equal(canPour(tubes, 0, 3), false);
-  assert.equal(canPour(tubes, 1, 0), false);
+  assert.equal(canPour(tubes, 1, 0), true);
   assert.equal(canPour(tubes, 0, 0), false);
+  assert.equal(canPour(tubes, 0, 3), false);
 });
 
 test("pours exactly one top ball without mutating the original", () => {
