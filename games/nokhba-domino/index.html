@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><meta name="description" content="دومينو نخبة: لعبة الدبل ستة من لاعبين إلى أربعة لاعبين على جهاز واحد.">
+<link rel="manifest" href="./manifest.json"><title>NOKHBA DOMINO | دومينو نخبة</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#171717;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#49402d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3a2e13,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif}.wrap{max-width:980px;margin:auto;padding:18px 14px 38px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{color:var(--gold2);font-weight:900;text-decoration:none}.back{color:var(--gold2);font-size:.9rem}.hero{text-align:center;padding:25px 5px 18px}.hero h1{margin:0;color:var(--gold2);font-size:clamp(1.8rem,6vw,3rem)}.hero p{color:var(--muted);margin:8px 0}.panel{background:#151515;border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0}.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px}.controls label{color:var(--muted)}select,button{font:inherit;border-radius:11px;border:1px solid #6d5a30;padding:10px 13px;background:#201d16;color:var(--text)}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;font-weight:900}.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.player{background:#101010;border:1px solid #393326;border-radius:12px;padding:9px;text-align:center;font-size:.85rem}.player.active{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.player strong{display:block;color:var(--gold2);font-size:1.1rem}.board{min-height:118px;display:flex;align-items:center;gap:7px;overflow-x:auto;direction:ltr;padding:12px;background:#0d2119;border:1px solid #345341;border-radius:14px}.domino{display:flex;flex:0 0 auto;width:58px;height:31px;border:1px solid #a88d4d;border-radius:6px;background:#eee7d5;color:#17130a;overflow:hidden;direction:ltr;box-shadow:0 3px 8px #0008}.domino span{width:50%;display:grid;place-items:center;font-weight:900;font-size:.85rem}.domino span+span{border-left:1px solid #8d7a55}.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:55px}.tile{width:62px;height:36px;display:flex;direction:ltr;background:#eee7d5;color:#17130a;border:2px solid #a88d4d;border-radius:7px;padding:2px}.tile span{width:50%;display:grid;place-items:center;font-weight:900}.tile span+span{border-left:1px solid #8d7a55}.tile.selected{outline:3px solid var(--gold2);outline-offset:3px}.muted{color:var(--muted);text-align:center;font-size:.9rem;line-height:1.7}.status{text-align:center;color:var(--gold2);min-height:28px;font-weight:700}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.hidden{display:none!important}footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:25px} @media(max-width:520px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding-inline:10px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a class="brand" href="../">✦ NOKHBA GAMES</a><a class="back" href="../">العودة للبوابة ←</a></div>
+<header class="hero"><h1>🁣 NOKHBA DOMINO</h1><p>دومينو الدبل ستة — من لاعبين إلى أربعة لاعبين</p></header>
+<section class="panel controls"><label for="players">عدد اللاعبين</label><select id="players"><option value="2">لاعبان</option><option value="3">3 لاعبين</option><option value="4">4 لاعبين</option></select><button class="primary" id="new">جولة جديدة</button><button id="reset">مباراة جديدة</button></section>
+<section class="panel"><div class="score" id="score"></div></section>
+<section class="panel"><h2 style="text-align:center;color:var(--gold2);font-size:1rem">سلسلة اللعب</h2><div class="board" id="board" aria-live="polite"></div><p class="muted" id="stock"></p><div class="status" id="status" role="status" aria-live="polite"></div></section>
+<section class="panel"><h2 id="handTitle" style="text-align:center;color:var(--gold2);font-size:1rem">قطع اللاعب</h2><div class="hand" id="hand"></div><p class="muted" id="hint">اختر قطعة من يد اللاعب الحالي، ثم حدد الطرف المناسب.</p><div class="actions" style="margin-top:12px"><button id="left" class="hidden">ضع في اليسار</button><button id="right" class="hidden">ضع في اليمين</button><button id="draw">اسحب قطعة</button><button id="pass">مرّر الدور</button></div></section>
+<section class="panel"><p class="muted">قواعد الجولة: طقم 28 قطعة. اللاعبان يحصلان على 7 قطع لكل لاعب، ومن 3 إلى 4 لاعبين يحصل كل لاعب على 5 قطع. عند نفاد قطع لاعب يفوز بالجولة وتُحسب نقاط قطع الخصوم. إذا أُغلقت السلسلة بعد نفاد المخزون، يفوز صاحب أقل مجموع نقاط متبقية. الهدف 100 نقطة.</p></section>
+<footer>© NOKHBA GAMES · تُحفظ الجولة والنقاط محليًا على هذا الجهاز.</footer></main>
+<script type="module">
+import {startRound,legalSides,placeTile,drawTile,passTurn,nextRound,tilePips} from "./engine.js";
+const $=id=>document.getElementById(id);
+let state,selected=null,playerCount=2;
+function save(){try{localStorage.setItem("nokhbaDominoSave",JSON.stringify({state,playerCount}));}catch{}}
+function restore(){try{const s=JSON.parse(localStorage.getItem("nokhbaDominoSave"));if(s&&s.state?.hands?.length>=2&&s.state.hands.length<=4&&Array.isArray(s.state.chain)&&Array.isArray(s.state.scores)&&["playing","round-over","match-over"].includes(s.state.status)){state=s.state;playerCount=s.playerCount||s.state.hands.length;$("players").value=String(playerCount);return true;}}catch{}return false;}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function render(){
+ const score=$("score");score.replaceChildren();
+ state.hands.forEach((hand,i)=>{const p=el("div","player"+(i===state.current&&state.status==="playing"?" active":""));p.append(el("span","", "اللاعب "+(i+1)),el("strong","",state.scores[i]+" نقطة"),el("small","",hand.length+" قطع"));score.append(p);});
+ const board=$("board");board.replaceChildren();
+ if(!state.chain.length)board.append(el("span","muted","السلسلة فارغة — أول قطعة تبدأ اللعب"));
+ state.chain.forEach(t=>{const n=el("div","domino");n.append(el("span","",t.a),el("span","",t.b));board.append(n);});
+ $("stock").textContent="قطع السحب المتبقية: "+state.boneyard.length+" · الهدف: "+state.target+" نقطة";
+ $("status").textContent=state.message;
+ $("handTitle").textContent=state.status==="playing"?"يد اللاعب "+(state.current+1):"انتهت الجولة";
+ const hand=$("hand");hand.replaceChildren();
+ const current=state.hands[state.current]||[];
+ current.forEach(t=>{const b=el("button","tile"+(selected===t.id?" selected":""));b.type="button";b.setAttribute("aria-label",t.a+" و "+t.b);b.append(el("span","",t.a),el("span","",t.b));b.addEventListener("click",()=>{selected=selected===t.id?null:t.id;render();});hand.append(b);});
+ const sides=selected?legalSides(state,state.current,selected):[];
+ $("left").classList.toggle("hidden",!sides.includes("left"));$("right").classList.toggle("hidden",!sides.includes("right"));
+ $("draw").disabled=state.status!=="playing"||state.current!==state.hands.findIndex((_,i)=>i===state.current)||!state.boneyard.length||!current.every(t=>legalSides(state,state.current,t.id).length===0);
+ $("pass").disabled=state.status!=="playing"||state.boneyard.length>0||current.some(t=>legalSides(state,state.current,t.id).length>0);
+ $("new").textContent=state.status==="playing"?"بدء جولة جديدة":"الجولة التالية";
+ $("players").disabled=state.status==="playing";
+ $("hint").textContent=state.status==="match-over"?"انتهت المباراة! الفائز هو اللاعب "+(state.winner+1)+".":state.status==="round-over"?"فاز اللاعب "+(state.winner+1)+". اضغط الجولة التالية.": "اختر قطعة، ثم الطرف المناسب. إذا لم توجد حركة اسحب من المخزون.";
+ save();
+}
+function start(){playerCount=Number($("players").value);state=startRound(playerCount);selected=null;render();}
+function place(side){if(!selected)return;try{state=placeTile(state,state.current,selected,side);selected=null;render();}catch(e){$("status").textContent=e.message;}}
+$("left").addEventListener("click",()=>place("left"));$("right").addEventListener("click",()=>place("right"));
+$("draw").addEventListener("click",()=>{try{state=drawTile(state,state.current);selected=null;render();}catch(e){$("status").textContent=e.message;}});
+$("pass").addEventListener("click",()=>{try{state=passTurn(state,state.current);selected=null;render();}catch(e){$("status").textContent=e.message;}});
+$("new").addEventListener("click",()=>{if(state.status==="playing"){if(!confirm("بدء جولة جديدة سيُنهي الجولة الحالية. هل تريد المتابعة؟"))return;state=startRound(playerCount);render();}else{state=nextRound(state);selected=null;render();}});
+$("reset").addEventListener("click",()=>{if(confirm("بدء مباراة جديدة وتصفير النقاط؟")){localStorage.removeItem("nokhbaDominoSave");start();}});
+$("players").addEventListener("change",()=>{if(state.status!=="playing"){playerCount=Number($("players").value);start();}});
+if(!restore())start();else render();
+if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+window.NOKHBA_DOMINO_TESTS={startRound,legalSides,placeTile,drawTile,passTurn,nextRound,tilePips};
+</script></body></html>
