@@ -47,6 +47,21 @@ test("fails closed without the server-side central application credential", asyn
   }
 });
 
+test("rejects central credentials outside the shared 32-512 character bounds", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("must not call"); };
+  try {
+    for (const invalidKey of ["x".repeat(31), "x".repeat(513)]) {
+      const response = await onRequestPost({ request: makeRequest(), env: { NOKHBA_APP_KEY: invalidKey } });
+      assert.equal(response.status, 503);
+    }
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("rejects cross-origin requests and JSON-like invalid media types", async () => {
   const crossOrigin = await onRequestPost({
     request: makeRequest({ origin: "https://attacker.example" }),
