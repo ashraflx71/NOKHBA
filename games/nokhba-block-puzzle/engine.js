@@ -37,9 +37,15 @@ export function placeShape(board, shape, row, col) {
 }
 
 export function hasAnyMove(board, shapes) {
-  return shapes.some(shape => shape && Array.from({ length: SIZE }, (_, r) =>
-    Array.from({ length: SIZE }, (_, c) => canPlace(board, shape, r, c)).some(Boolean)
-  ).some(row => row.some(Boolean)));
+  return shapes.some(shape => {
+    if (!shape) return false;
+    for (let row = 0; row < SIZE; row++) {
+      for (let col = 0; col < SIZE; col++) {
+        if (canPlace(board, shape, row, col)) return true;
+      }
+    }
+    return false;
+  });
 }
 
 export function randomShapes(random = Math.random) {
