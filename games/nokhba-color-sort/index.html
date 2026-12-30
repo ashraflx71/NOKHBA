@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><meta name="description" content="NOKHBA COLOR SORT — لعبة ترتيب الألوان العربية المجانية.">
+<meta name="application-name" content="NOKHBA COLOR SORT"><title>NOKHBA COLOR SORT | ترتيب الألوان</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="../../icon-192.png"><link rel="apple-touch-icon" href="../../icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#393326}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#3a2e13 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+a{color:var(--gold2);text-decoration:none}.wrap{width:min(700px,100%);margin:auto;padding:16px 12px 32px}.top{display:flex;justify-content:space-between;gap:12px;padding:5px 0 15px;border-bottom:1px solid #ffffff18}.brand{font-weight:950;letter-spacing:.06em;color:var(--gold2)}.back{font-size:.86rem}
+header{text-align:center;padding:24px 6px 17px}h1{font-size:clamp(1.9rem,8vw,3rem);margin:0;color:var(--gold2)}header p{color:var(--muted);line-height:1.8;margin:8px auto 0}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#191811,#101010);padding:15px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.stat{background:#0b0b0b;border:1px solid #393326;border-radius:11px;padding:9px 4px;text-align:center}.stat strong{display:block;color:var(--gold2);font-size:1.2rem;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:.74rem}
+.tubes{display:flex;justify-content:center;align-items:flex-end;gap:clamp(7px,2.4vw,17px);flex-wrap:wrap;min-height:225px;padding:14px 2px 9px}.tube{width:clamp(42px,10vw,58px);height:174px;border:2px solid #9b824c;border-top:0;border-radius:0 0 17px 17px;background:linear-gradient(90deg,#ffffff0b,#ffffff02);display:flex;flex-direction:column-reverse;align-items:stretch;padding:4px;gap:3px;cursor:pointer;position:relative;box-shadow:inset 0 -7px 15px #0007}.tube.selected{transform:translateY(-10px);border-color:var(--gold2);filter:drop-shadow(0 0 7px #d7b45a88)}.tube:focus-visible,button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}.ball{height:calc((100% - 9px)/4);border-radius:50%;border:1px solid #ffffff55;box-shadow:inset 0 3px 5px #ffffff44,inset 0 -4px 5px #0004}.tube-number{position:absolute;bottom:-25px;left:0;right:0;text-align:center;color:var(--muted);font-size:.68rem}
+.status{text-align:center;min-height:35px;margin:16px 0 5px;color:var(--gold2);font-weight:700;line-height:1.7}.status.good{color:#9bd2a3}.legend{text-align:center;color:var(--muted);font-size:.8rem;line-height:1.8;margin:10px 0}.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}button.action{border:1px solid #8f7337;border-radius:11px;background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;font:inherit;font-weight:900;padding:10px 17px;cursor:pointer}button.secondary{background:#111;color:var(--gold2);border-color:#51462c}button:disabled{opacity:.4;cursor:default}footer{text-align:center;color:#8f8878;font-size:.76rem;margin-top:20px;line-height:1.8}
+@media(max-width:430px){.wrap{padding-inline:8px}.panel{padding:10px}.tubes{gap:8px;min-height:206px}.tube{height:158px;width:42px}.tube-number{font-size:.62rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main class="wrap">
+<nav class="top"><a class="brand" href="../">✦ NOKHBA GAMES</a><a class="back" href="../">العودة إلى الألعاب ←</a></nav>
+<header><h1>NOKHBA COLOR SORT</h1><p>رتّب الكرات حتى يصبح كل أنبوب بلون واحد. فكّر قبل كل نقلة واستفد من الأنبوبين الفارغين.</p></header>
+<section class="panel" aria-label="لعبة ترتيب الألوان">
+<div class="stats" aria-live="polite"><div class="stat"><strong id="moves">0</strong><span>الحركات</span></div><div class="stat"><strong id="level">1</strong><span>المستوى</span></div><div class="stat"><strong id="best">—</strong><span>أفضل نتيجة</span></div></div>
+<div class="tubes" id="tubes" aria-label="أنابيب الألوان"></div>
+<p class="status" id="status" role="status" aria-live="polite">اضغط الأنبوب لاختيار اللون العلوي، ثم اضغط أنبوباً آخر لنقله.</p>
+<p class="legend">يمكن نقل الكرة إلى أنبوب فارغ أو إلى أنبوب ينتهي باللون نفسه. لا يتسع الأنبوب لأكثر من أربع كرات.</p>
+<div class="actions"><button class="action" id="undo" type="button" disabled>تراجع</button><button class="action secondary" id="restart" type="button">إعادة المستوى</button><button class="action secondary" id="next" type="button" disabled>المستوى التالي</button></div>
+</section><footer>© NOKHBA COLOR SORT · مجاني ويعمل دون اتصال بعد التحميل الأول<br><a href="../../">موقع نخبة الرئيسي</a></footer>
+</main>
+<script type="module">
+import { COLORS, COLOR_NAMES, makePuzzle, canPour, pour, isSolved, cloneTubes } from "./engine.js";
+(() => {
+"use strict";
+const tubesEl=document.getElementById("tubes"),statusEl=document.getElementById("status"),movesEl=document.getElementById("moves"),levelEl=document.getElementById("level"),bestEl=document.getElementById("best");
+let level=1,tubes=[],initial=[],selected=-1,moves=0,history=[],won=false;
+const key="nokhbaColorSortBest";
+function getBest(){try{return Number(localStorage.getItem(key+"-"+level))||0;}catch(_){return 0;}}
+function setBest(){try{const old=getBest();if(!old||moves<old)localStorage.setItem(key+"-"+level,String(moves));}catch(_){}}
+function stats(){movesEl.textContent=String(moves);levelEl.textContent=String(level);bestEl.textContent=getBest()||"—";document.getElementById("undo").disabled=!history.length||won;document.getElementById("next").disabled=!won;}
+function render(){tubesEl.replaceChildren();tubes.forEach((tube,index)=>{const b=document.createElement("button");b.type="button";b.className="tube"+(selected===index?" selected":"");b.setAttribute("aria-label","الأنبوب "+(index+1)+"، "+(tube.length? tube.map(c=>COLOR_NAMES[c]).join(" ثم "):"فارغ"));b.setAttribute("aria-pressed",String(selected===index));for(const color of tube){const ball=document.createElement("span");ball.className="ball";ball.style.background=COLORS[color];ball.setAttribute("aria-hidden","true");b.append(ball);}const n=document.createElement("span");n.className="tube-number";n.textContent=String(index+1);b.append(n);b.addEventListener("click",()=>tap(index));tubesEl.append(b);});stats();}
+function message(text,good=false){statusEl.textContent=text;statusEl.classList.toggle("good",good);}
+function tap(index){if(won)return;if(selected<0){if(!tubes[index].length){message("اختر أنبوباً يحتوي على كرة أولاً.");return;}selected=index;message("تم اختيار الأنبوب "+(index+1)+". اختر وجهة مناسبة.");render();return;}if(selected===index){selected=-1;message("أُلغي الاختيار.");render();return;}if(!canPour(tubes,selected,index)){if(tubes[index].length&&tubes[selected].at(-1)!==tubes[index].at(-1)){selected=index;message("اللون مختلف. اخترت الأنبوب الجديد؛ حدد وجهة أخرى.");}else message("لا يمكن النقل إلى هذا الأنبوب. تحقق من سعته ولونه.");render();return;}history.push(cloneTubes(tubes));tubes=pour(tubes,selected,index);moves++;selected=-1;if(isSolved(tubes)){won=true;setBest();message("أحسنت! رتّبت جميع الألوان في "+moves+" حركة. المستوى مكتمل!",true);}else message("نقلة موفقة. تابع ترتيب الألوان.");render();}
+function start(){tubes=makePuzzle();initial=cloneTubes(tubes);moves=0;history=[];selected=-1;won=false;message("اضغط الأنبوب لاختيار اللون العلوي، ثم اضغط أنبوباً آخر لنقله.");render();}
+document.getElementById("undo").addEventListener("click",()=>{if(!history.length||won)return;tubes=history.pop();moves=Math.max(0,moves-1);selected=-1;message("تم التراجع عن آخر حركة.");render();});
+document.getElementById("restart").addEventListener("click",()=>{tubes=cloneTubes(initial);moves=0;history=[];selected=-1;won=false;message("أُعيد المستوى من البداية.");render();});
+document.getElementById("next").addEventListener("click",()=>{if(!won)return;level++;start();});
+start();
+if("serviceWorker"in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script></body></html>
