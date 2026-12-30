@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="NOKHBA PUZZLE — لعبة تركيب الصور العربية المجانية من نخبة.">
+  <meta name="application-name" content="NOKHBA PUZZLE">
+  <title>NOKHBA PUZZLE | تركيب الصور</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="../../icon-192.png">
+  <link rel="apple-touch-icon" href="../../icon-192.png">
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#151515;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#393326;--good:#91c79c}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#3a2e13 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+    a{color:var(--gold2);text-decoration:none}.wrap{width:min(900px,100%);margin:auto;padding:18px 14px 36px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0 17px;border-bottom:1px solid #ffffff18}.brand{font-weight:950;letter-spacing:.07em;color:var(--gold2)}.back{font-size:.88rem}
+    header{text-align:center;padding:26px 8px 18px}h1{font-size:clamp(2rem,8vw,3.25rem);line-height:1.1;margin:0;color:var(--gold2)}header p{color:var(--muted);line-height:1.8;margin:10px auto 0;max-width:620px}
+    .panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#191811,#101010);padding:15px;margin-top:13px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.field{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}select,button{font:inherit}select{background:#090909;color:var(--text);border:1px solid #6b5930;border-radius:10px;padding:9px 11px;max-width:100%}
+    .preview{width:min(100%,620px);margin:14px auto 0;border:1px solid #806b3b;border-radius:14px;overflow:hidden;background:#090909}.preview img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+    .board-wrap{overflow-x:auto;padding:8px 2px 3px}.board{display:grid;gap:3px;width:100%;max-width:780px;margin:0 auto;touch-action:pan-y;user-select:none}.piece{padding:0;border:1px solid #e6d08b55;border-radius:3px;background-repeat:no-repeat;cursor:pointer;min-width:0;min-height:0;aspect-ratio:var(--piece-ratio);box-shadow:0 2px 7px #0008;transition:filter .12s,outline-color .12s}.piece:focus-visible,.action:focus-visible,select:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}.piece.selected{outline:3px solid var(--gold2);outline-offset:-3px;filter:brightness(1.25);z-index:1}.piece.correct{border-color:#91c79c88}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.stat{background:#0b0b0b;border:1px solid #393326;border-radius:12px;padding:9px 5px;text-align:center}.stat strong{display:block;color:var(--gold2);font-size:1.2rem;font-variant-numeric:tabular-nums}.stat span{font-size:.73rem;color:var(--muted)}
+    .actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:15px}.action{border:1px solid #8f7337;border-radius:12px;background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;font-weight:900;padding:10px 17px;cursor:pointer}.action.secondary{background:#111;color:var(--gold2);border-color:#51462c}
+    .message{min-height:28px;text-align:center;color:var(--gold2);font-weight:700;margin:12px 0 0;line-height:1.6}.message.success{color:var(--good)}.hint{text-align:center;color:var(--muted);font-size:.81rem;line-height:1.8;margin:12px 4px 0}
+    footer{text-align:center;color:#8f8878;font-size:.78rem;line-height:1.8;margin-top:22px}
+    @media(min-width:700px){.panel{padding:19px}.board{gap:4px}}@media(max-width:420px){.wrap{padding-inline:10px}.panel{padding:11px}.board{gap:2px}.piece{border-radius:2px}.toolbar{align-items:stretch}.field{justify-content:space-between;width:100%}.field select{flex:1;max-width:70%}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="top"><a class="brand" href="../" aria-label="بوابة ألعاب نخبة">✦ NOKHBA GAMES</a><a class="back" href="../">العودة إلى الألعاب ←</a></nav>
+  <header><h1>NOKHBA PUZZLE</h1><p>صورة كبيرة قُسّمت إلى قطع مبعثرة. أعد ترتيبها لتكتمل اللوحة، خطوة بعد خطوة.</p></header>
+  <section class="panel" aria-label="لعبة تركيب الصور">
+    <div class="toolbar">
+      <label class="field" for="theme">اختر الصورة
+        <select id="theme"><option value="egypt">النيل وأرض مصر</option><option value="space">رحلة إلى الفضاء</option><option value="ocean">عالم المحيط</option></select>
+      </label>
+      <label class="field" for="level">عدد القطع
+        <select id="level"><option value="easy">سهل · 12 قطعة</option><option value="medium" selected>متوسط · 24 قطعة</option><option value="hard">صعب · 48 قطعة</option><option value="expert">خبير · 96 قطعة</option><option value="master">تحدي النخبة · 144 قطعة</option></select>
+      </label>
+    </div>
+    <div class="preview"><img id="preview" alt="الصورة الكاملة المرجعية للتركيب"></div>
+    <div class="stats" aria-live="polite"><div class="stat"><strong id="moves">0</strong><span>الحركات</span></div><div class="stat"><strong id="time">00:00</strong><span>الوقت</span></div><div class="stat"><strong id="best">—</strong><span>أفضل حركات</span></div></div>
+    <div class="board-wrap"><div class="board" id="board" aria-label="قطع الصورة المبعثرة"></div></div>
+    <p class="message" id="message" role="status" aria-live="polite">اختر قطعة ثم اختر مكانها بالتبديل مع قطعة أخرى.</p>
+    <div class="actions"><button class="action" id="shuffle" type="button">خلط الصورة من جديد</button><button class="action secondary" id="hint" type="button">تلميح</button><button class="action secondary" id="showImage" type="button">إخفاء الصورة المرجعية</button></div>
+    <p class="hint">اضغط على قطعتين لتبديل مكانيهما، أو اسحب قطعة فوق أخرى. تُحفظ أفضل نتيجة على جهازك فقط. الصور مرسومة داخل اللعبة ولا تحتاج إلى اتصال بمصدر صور خارجي.</p>
+  </section>
+  <footer>© NOKHBA PUZZLE · لعبة مجانية ضمن منظومة نخبة<br><a href="../../">موقع نخبة الرئيسي</a></footer>
+</main>
+<script type="module">
+import { LEVELS, THEMES, makePuzzle, swapPieces, isSolved, makeArtwork } from "./puzzle.js";
+(() => {
+  "use strict";
+  const board = document.getElementById("board"), level = document.getElementById("level"), theme = document.getElementById("theme");
+  const preview = document.getElementById("preview"), movesEl = document.getElementById("moves"), timeEl = document.getElementById("time"), bestEl = document.getElementById("best"), message = document.getElementById("message");
+  let pieces = [], selected = null, moves = 0, seconds = 0, started = false, timer = null, finished = false, showPreview = true, roundId = 0, artwork = "";
+  const bestKey = () => "nokhbaPuzzleBest_" + level.value + "_" + theme.value;
+  function readBest(){try{const n=Number(localStorage.getItem(bestKey()));return Number.isFinite(n)&&n>0?n:null;}catch(_){return null;}}
+  function updateStats(){movesEl.textContent=String(moves);timeEl.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");const best=readBest();bestEl.textContent=best===null?"—":String(best);}
+  function startTimer(){if(started||finished)return;started=true;timer=window.setInterval(()=>{seconds++;updateStats();},1000);}
+  function stopTimer(){if(timer!==null)window.clearInterval(timer);timer=null;}
+  function complete(){finished=true;stopTimer();let record=false;const best=readBest();if(best===null||moves<best){try{localStorage.setItem(bestKey(),String(moves));record=true;}catch(_){}}message.textContent=record?"أحسنت! سجلت أفضل نتيجة جديدة 🎉":"رائع! اكتملت الصورة بنجاح 🎉";message.classList.add("success");render();updateStats();}
+  function pieceStyle(index){const cfg=LEVELS[level.value],source=pieces[index],x=source%cfg.cols,y=Math.floor(source/cfg.cols);return "background-image:url(\""+artwork+"\");background-size:"+(cfg.cols*100)+"% "+(cfg.rows*100)+"%;background-position:"+(cfg.cols===1?0:x/(cfg.cols-1)*100)+"% "+(cfg.rows===1?0:y/(cfg.rows-1)*100)+"%;--piece-ratio:"+((3*cfg.rows)/(2*cfg.cols));}
+  function render(){const cfg=LEVELS[level.value];board.style.gridTemplateColumns="repeat("+cfg.cols+",minmax(0,1fr))";board.innerHTML="";pieces.forEach((_,index)=>{const button=document.createElement("button");button.type="button";button.className="piece";button.style.cssText=pieceStyle(index);button.setAttribute("aria-label","قطعة "+(index+1));if(pieces[index]===index)button.classList.add("correct");if(selected===index)button.classList.add("selected");button.disabled=finished;button.addEventListener("click",()=>selectPiece(index));button.draggable=true;button.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/plain",String(index));event.dataTransfer.effectAllowed="move";});button.addEventListener("dragover",event=>event.preventDefault());button.addEventListener("drop",event=>{event.preventDefault();const from=Number(event.dataTransfer.getData("text/plain"));exchange(from,index);});board.append(button);});}
+  function exchange(first,second){if(finished||!Number.isInteger(first)||first===second||first<0||second<0||first>=pieces.length||second>=pieces.length)return;startTimer();pieces=swapPieces(pieces,first,second);moves++;selected=null;message.classList.remove("success");message.textContent="تم تبديل القطعتين. واصل تجميع الصورة.";render();updateStats();if(isSolved(pieces))complete();}
+  function selectPiece(index){if(finished)return;if(selected===null){selected=index;render();message.textContent="اختر القطعة الثانية لتبديل المكانين.";return;}if(selected===index){selected=null;render();return;}exchange(selected,index);}
+  function shuffleRound(){roundId++;stopTimer();const cfg=LEVELS[level.value];pieces=makePuzzle(cfg.rows,cfg.cols);moves=0;seconds=0;started=false;finished=false;selected=null;artwork=makeArtwork(theme.value);preview.src=artwork;preview.alt="الصورة المرجعية: "+THEMES[theme.value].label;preview.parentElement.hidden=!showPreview;message.classList.remove("success");message.textContent="اختر قطعة ثم اختر مكانها بالتبديل مع قطعة أخرى.";render();updateStats();}
+  document.getElementById("shuffle").addEventListener("click",shuffleRound);document.getElementById("hint").addEventListener("click",()=>{if(finished)return;const index=pieces.findIndex((piece,position)=>piece!==position);if(index<0)return;selected=index;render();message.textContent="تلميح: القطعة المحددة ليست في مكانها الصحيح.";});document.getElementById("showImage").addEventListener("click",event=>{showPreview=!showPreview;preview.parentElement.hidden=!showPreview;event.currentTarget.textContent=showPreview?"إخفاء الصورة المرجعية":"إظهار الصورة المرجعية";});level.addEventListener("change",shuffleRound);theme.addEventListener("change",shuffleRound);shuffleRound();
+  if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script>
+</body>
+</html>
