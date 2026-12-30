@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><meta name="description" content="طاولة نخبة المصرية — لعبة طاولة الزهر لشخصين على جهاز واحد.">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="../../icon-192.png"><title>طاولة نخبة | NOKHBA BACKGAMMON</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--gold:#d7b45a;--gold2:#f1d88d;--line:#51462c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#302611 0,transparent 48%),var(--bg);color:#f7f4eb;font-family:system-ui,Tahoma,Arial,sans-serif}
+main{width:min(1050px,100%);margin:auto;padding:16px 12px 34px}.top{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff18;padding:8px 2px 16px}.brand,.back{color:var(--gold2);font-weight:900;text-decoration:none}
+header{text-align:center;padding:24px 8px 18px}h1{margin:0;color:var(--gold2);font-size:clamp(1.8rem,6vw,2.8rem)}header p,.hint{color:#bdb5a2;line-height:1.7}
+.panel{background:#14130f;border:1px solid var(--line);border-radius:17px;padding:13px;margin:12px 0}.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.turn{font-weight:800;color:var(--gold2)}
+.controls,.dice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin-top:12px;min-height:42px}
+button{font:inherit;cursor:pointer}.action{border:1px solid #8f7337;border-radius:11px;background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;padding:10px 15px;font-weight:850}.secondary{background:#211d13;color:var(--gold2)}button:disabled{opacity:.45;cursor:not-allowed}
+.die{width:40px;height:40px;border-radius:10px;background:#f3e8cb;color:#211b10;display:grid;place-items:center;font-size:1.45rem;font-weight:900}
+.board-wrap{background:#221b10;border:2px solid #8b6c32;border-radius:18px;padding:9px}.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;direction:ltr}
+.point{min-width:0;min-height:165px;border:1px solid #66502a;border-radius:6px;background:linear-gradient(180deg,#4b351d,#2c2116);padding:4px 1px;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:2px}
+.point:nth-child(odd){background:linear-gradient(180deg,#6b4b27,#342417)}.point.bottom{justify-content:flex-end}.point.selected{outline:3px solid #f1d88d;outline-offset:-2px}.point.target{box-shadow:inset 0 0 0 3px #f1d88d}
+.num{font-size:.68rem;color:#e4d5b3}.stack{display:flex;flex-direction:column;align-items:center;gap:1px;max-height:130px;overflow:hidden}.bottom .stack{flex-direction:column-reverse}
+.checker{width:clamp(13px,2.6vw,23px);height:clamp(13px,2.6vw,23px);border-radius:50%;border:2px solid #d5b66a;box-shadow:0 2px 3px #0008}.light{background:radial-gradient(circle at 35% 30%,#fff5d9,#cbb98f 72%);border-color:#fff0c5}.dark{background:radial-gradient(circle at 35% 30%,#6b665c,#171717 72%);border-color:#aaa18d}
+.point-count{font-size:.62rem;color:#fff4d8;background:#0008;border-radius:20px;padding:1px 4px}.mid{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;background:#17130e;border:1px solid #70572c;border-radius:8px;padding:7px 10px;color:#f0d88c;font-size:.8rem;direction:rtl}.barbtn{background:#2b2115;color:#f2d98f;border:1px dashed #b08b43;border-radius:8px;padding:6px 9px}
+.score{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:#ddd0b2;font-size:.84rem;margin-top:10px}.rules{color:#c7bea9;font-size:.85rem;line-height:1.9}.rules strong{color:var(--gold2)}footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:22px}
+@media(max-width:540px){main{padding-inline:8px}.board{gap:2px}.point{min-height:140px;padding:3px 0}.checker{width:clamp(11px,3.1vw,17px);height:clamp(11px,3.1vw,17px);border-width:1px}.stack{max-height:105px}.num{font-size:.58rem}.mid{font-size:.7rem;padding:6px}}
+</style></head><body><main>
+<div class="top"><a class="brand" href="../../games/">✦ NOKHBA GAMES</a><a class="back" href="../../games/">العودة للألعاب ←</a></div>
+<header><h1>طاولة نخبة المصرية</h1><p>NOKHBA BACKGAMMON · لعبة الطاولة لشخصين على جهاز واحد</p></header>
+<section class="panel"><div class="status"><span class="turn" id="turn">الدور: الأبيض</span><span class="hint" id="message" aria-live="polite">اضغط «ابدأ جولة» لرمي النرد.</span></div><div class="dice" id="dice"></div>
+<div class="controls"><button class="action" id="roll">ابدأ جولة / ارْمِ النرد</button><button class="action secondary" id="end" disabled>إنهاء الدور</button><button class="action secondary" id="new">لعبة جديدة</button></div></section>
+<section class="board-wrap"><div class="board" id="board"></div><div class="score"><span id="whiteInfo"></span><span id="blackInfo"></span></div></section>
+<section class="panel rules"><strong>طريقة اللعب:</strong> يتناوب لاعبان على الجهاز نفسه. اضغط قطعة من لونك ثم خانة الوصول المضيئة. إذا كانت لديك قطعة على البار، يجب إدخالها أولًا. لا يمكن الوقوف على خانة بها قطعتان أو أكثر للخصم؛ القطعة المنفردة تُضرب وتذهب إلى البار. بعد جمع قطعك في منطقة البيت يمكنك إخراجها بالنرد. عند تطابق النرد تلعب أربع حركات. لا توجد رهانات أو مشتريات أو إعلانات.</section>
+<footer>© NOKHBA GAMES · لعبة مجانية تعمل محليًا على جهازك</footer></main>
+<script>
+"use strict";
+(() => {
+ const $=id=>document.getElementById(id);
+ const initial=()=>{const b=Array(24).fill(0);b[0]=2;b[11]=5;b[16]=3;b[18]=5;b[23]=-2;b[12]=-5;b[7]=-3;b[5]=-5;return {board:b,bar:[0,0],off:[0,0],player:1,dice:[],started:false,selected:null,winner:0};};
+ let game=initial();
+ const own=(v,p)=>v*p>0,home=(i,p)=>p===1?i>=18:i<=5;
+ function farther(b,p,i){return p===1?b.some((v,j)=>j>i&&own(v,p)):b.some((v,j)=>j<i&&own(v,p));}
+ function moves(s,p,dice){
+  const out=[],sources=s.bar[p===1?0:1]>0?[-1]:s.board.map((v,i)=>own(v,p)?i:-2).filter(i=>i>=0);
+  for(const from of sources)for(const die of dice){
+   const to=from===-1?(p===1?die-1:24-die):(p===1?from+die:from-die);
+   const bearing=from>=0&&home(from,p)&&(to>23||to<0);
+   if(from===-1){if(to<0||to>23||!home(to,p))continue;}
+   else if(to<0||to>23){if(!bearing)continue;const exact=p===1?from+die===24:from-die===-1;if(!exact&&farther(s.board,p,from))continue;}
+   if(to>=0&&to<24&&s.board[to]*p<=-2)continue;
+   const next={board:s.board.slice(),bar:s.bar.slice(),off:s.off.slice()};
+   if(from===-1)next.bar[p===1?0:1]--;else next.board[from]-=p;
+   if(to<0||to>23)next.off[p===1?0:1]++;
+   else{if(next.board[to]===-p){next.board[to]=0;next.bar[p===1?1:0]++;}next.board[to]+=p;}
+   out.push({from,to,die,state:next});
+  }return out;
+ }
+ function sequences(s,p,dice){
+  if(!dice.length)return [[]];const opts=moves(s,p,dice);if(!opts.length)return [[]];let all=[];
+  for(const m of opts){const rest=dice.slice();rest.splice(rest.indexOf(m.die),1);for(const tail of sequences(m.state,p,rest))all.push([m,...tail]);}
+  const max=Math.max(...all.map(a=>a.length));all=all.filter(a=>a.length===max);
+  if(max===1&&dice.length===2&&dice[0]!==dice[1]){const hi=Math.max(...dice);if(all.some(a=>a[0].die===hi))all=all.filter(a=>a[0].die===hi);}return all;
+ }
+ function legal(){return game.started&&!game.winner?sequences(game,game.player,game.dice).filter(s=>s.length).map(s=>s[0]):[];}
+ function render(){
+  $("turn").textContent=game.winner?"الفائز: "+(game.winner===1?"الأبيض":"الأسود"):"الدور: "+(game.player===1?"الأبيض":"الأسود");
+  $("message").textContent=game.winner?"مبروك! انتهت الجولة.":!game.started?"اضغط «ابدأ جولة» لرمي النرد.":game.dice.length?(game.selected===null?"اختر قطعة لتحريكها.":"اختر خانة الوصول المضيئة."):"انتهت حركاتك؛ أنهِ الدور.";
+  $("dice").innerHTML=game.dice.map(d=>'<span class="die">'+["","⚀","⚁","⚂","⚃","⚄","⚅"][d]+'</span>').join("");
+  $("roll").disabled=game.started||!!game.winner;$("end").disabled=!game.started||!!game.dice.length||!!game.winner;
+  const board=$("board");board.innerHTML="";const first=Array.from({length:12},(_,i)=>12+i),second=Array.from({length:12},(_,i)=>11-i);
+  const lm=legal(),targets=new Set(lm.filter(m=>m.from===game.selected).map(m=>m.to));
+  function point(i,bottom){const v=game.board[i],btn=document.createElement("button");btn.type="button";btn.className="point"+(bottom?" bottom":"")+(game.selected===i?" selected":"")+(targets.has(i)?" target":"");btn.setAttribute("aria-label","الخانة "+(i+1)+"، "+Math.abs(v)+" قطعة");
+   const num=document.createElement("span");num.className="num";num.textContent=i+1;btn.append(num);const stack=document.createElement("span");stack.className="stack";
+   for(let n=0;n<Math.min(5,Math.abs(v));n++){const c=document.createElement("i");c.className="checker "+(v>0?"light":"dark");stack.append(c);}btn.append(stack);
+   if(Math.abs(v)>5){const c=document.createElement("span");c.className="point-count";c.textContent=Math.abs(v);btn.append(c);}
+   btn.addEventListener("click",()=>clickPoint(i));board.append(btn);}
+  first.forEach(i=>point(i,false));const mid=document.createElement("div");mid.className="mid";mid.innerHTML='<span>منتصف اللوحة</span><span><button class="barbtn" id="barWhite">بار الأبيض: '+game.bar[0]+'</button> <button class="barbtn" id="barBlack">بار الأسود: '+game.bar[1]+'</button></span>';board.append(mid);
+  second.forEach(i=>point(i,true));$("barWhite").onclick=()=>selectBar(1);$("barBlack").onclick=()=>selectBar(-1);
+  $("whiteInfo").textContent="الأبيض: في اللوحة "+game.board.reduce((a,v)=>a+Math.max(0,v),0)+" · خارج "+game.off[0]+" · بار "+game.bar[0];
+  $("blackInfo").textContent="الأسود: في اللوحة "+game.board.reduce((a,v)=>a+Math.max(0,-v),0)+" · خارج "+game.off[1]+" · بار "+game.bar[1];
+ }
+ function selectBar(p){if(!game.started||game.player!==p||!game.bar[p===1?0:1])return;game.selected=-1;render();}
+ function clickPoint(i){if(!game.started||!game.dice.length||game.winner)return;const lm=legal();
+  if(game.selected===null){if(own(game.board[i],game.player)&&lm.some(m=>m.from===i))game.selected=i;render();return;}
+  const opts=lm.filter(m=>m.from===game.selected&&m.to===i);if(opts.length){apply(opts[0]);return;}
+  if(own(game.board[i],game.player)&&lm.some(m=>m.from===i))game.selected=i;else game.selected=null;render();}
+ function apply(m){game.board=m.state.board;game.bar=m.state.bar;game.off=m.state.off;const idx=game.dice.indexOf(m.die);if(idx>=0)game.dice.splice(idx,1);game.selected=null;
+  if(game.off[game.player===1?0:1]===15){game.winner=game.player;game.started=false;}
+  if(!game.winner&&!game.dice.length){game.started=false;game.player*=-1;}render();}
+ function roll(){if(game.started||game.winner)return;const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);game.dice=a===b?[a,a,a,a]:[a,b];game.started=true;game.selected=null;
+  if(!legal().length){$("message").textContent="لا توجد حركة قانونية؛ انتقل الدور.";setTimeout(()=>{game.started=false;game.player*=-1;render();},900);}render();}
+ function endTurn(){if(game.dice.length||!game.started)return;game.started=false;game.player*=-1;game.selected=null;render();}
+ $("roll").addEventListener("click",roll);$("end").addEventListener("click",endTurn);$("new").addEventListener("click",()=>{game=initial();render();});
+ if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));render();
+})();
+</script></body></html>
