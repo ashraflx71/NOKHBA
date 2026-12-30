@@ -69,15 +69,26 @@ test("bearing off is allowed only after all checkers reach the home board", () =
   assert.equal(hasWon(won, 0), true);
 });
 
-test("oversized bear-off die cannot skip a farther checker", () => {
+test("oversized die cannot bear off a farther checker while a nearer checker remains (player 0)", () => {
   const s = createInitialState();
   s.board.fill(0);
   s.board[20] = 1;
   s.board[23] = 1;
   s.off[0] = 13;
   const plans = legalTurnSequences(s, 0, [6]);
-  assert.ok(plans.every(p => p[0]?.from !== 23 || p[0]?.to !== "off"));
-  assert.ok(plans.some(p => p[0]?.from === 20 && p[0]?.to === "off"));
+  assert.ok(plans.every(p => p[0]?.from !== 20 || p[0]?.to !== "off"));
+  assert.ok(plans.some(p => p[0]?.from === 23 && p[0]?.to === "off"));
+});
+
+test("oversized die cannot bear off a farther checker while a nearer checker remains (player 1)", () => {
+  const s = createInitialState();
+  s.board.fill(0);
+  s.board[3] = -1;
+  s.board[0] = -1;
+  s.off[1] = 13;
+  const plans = legalTurnSequences(s, 1, [6]);
+  assert.ok(plans.every(p => p[0]?.from !== 3 || p[0]?.to !== "off"));
+  assert.ok(plans.some(p => p[0]?.from === 0 && p[0]?.to === "off"));
 });
 
 test("pip count is positive and decreases after a legal move toward home", () => {

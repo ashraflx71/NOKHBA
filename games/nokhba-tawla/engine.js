@@ -25,10 +25,12 @@ function canBearOff(state, player, from, die) {
   if (target >= 0 && target < 24) return false;
   if (player === 0) {
     if (target < 24) return false;
-    for (let point = 18; point < from; point++) if (ownAt(state, player, point)) return false;
+    // An oversized die may bear off only from the farthest occupied point.
+    for (let point = from + 1; point < 24; point++) if (ownAt(state, player, point)) return false;
   } else {
     if (target >= 0) return false;
-    for (let point = from + 1; point <= 5; point++) if (ownAt(state, player, point)) return false;
+    // Player 1 moves toward lower indexes, so check for farther checkers below.
+    for (let point = 0; point < from; point++) if (ownAt(state, player, point)) return false;
   }
   return true;
 }

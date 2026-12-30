@@ -199,6 +199,10 @@ jobs:
           assert.equal(dominoRun.status, 0, dominoRun.stdout + dominoRun.stderr);
           const snakesRun = spawnSync(process.execPath, ['--test', 'games/nokhba-snakes-ladders/engine.test.mjs'], { encoding: 'utf8' });
           assert.equal(snakesRun.status, 0, snakesRun.stdout + snakesRun.stderr);
+          const tawlaEngineRun = spawnSync(process.execPath, ['--test', 'games/nokhba-tawla/engine.test.mjs'], { encoding: 'utf8' });
+          assert.equal(tawlaEngineRun.status, 0, tawlaEngineRun.stdout + tawlaEngineRun.stderr);
+          const tawlaAIRun = spawnSync(process.execPath, ['--test', 'games/nokhba-tawla/ai.test.mjs'], { encoding: 'utf8' });
+          assert.equal(tawlaAIRun.status, 0, tawlaAIRun.stdout + tawlaAIRun.stderr);
           assert.match(quiz, /NOKHBA QUIZ/);
           assert.match(quiz, /serviceWorker\.register\("\.\/sw\.js"\)/);
           for (const category of ['science', 'geography', 'history', 'language', 'sports']) {
