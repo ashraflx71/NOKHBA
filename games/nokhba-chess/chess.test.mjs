@@ -60,6 +60,19 @@ test("castling is legal only when the path is clear and safe",()=>{
   assert.ok(moves.some(m=>m.to===58&&m.castle==="queen"));
 });
 
+test("castling through an attacked square is forbidden",()=>{
+  const state={board:Array(64).fill(null),turn:"w",castling:"K",enPassant:-1,halfmove:0,fullmove:1};
+  state.board[60]="K";state.board[63]="R";state.board[4]="k";state.board[5]="r";
+  assert.ok(!getLegalMoves(state,60).some(m=>m.castle==="king"));
+});
+
+test("moving the home rook removes its castling right",()=>{
+  const state={board:Array(64).fill(null),turn:"w",castling:"K",enPassant:-1,halfmove:0,fullmove:1};
+  state.board[60]="K";state.board[63]="R";state.board[4]="k";
+  const moved=play(state,"h1","h2");
+  assert.ok(!moved.castling.includes("K"));
+});
+
 test("fool's mate is detected as checkmate",()=>{
   let state=createInitialState();
   state=play(state,"f2","f3");state=play(state,"e7","e5");state=play(state,"g2","g4");state=play(state,"d8","h4");
