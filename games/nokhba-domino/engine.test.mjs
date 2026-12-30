@@ -55,6 +55,27 @@ test("pass is blocked while boneyard has tiles", () => {
   assert.throws(() => passTurn(s, s.current));
 });
 
+test("pass is blocked when the current player still has a legal tile", () => {
+  const s = startRound(2, () => 0.45);
+  const player = s.current;
+  s.boneyard = [];
+  s.chain = [{a:2,b:5,id:"2-5"}];
+  s.hands[player] = [{a:1,b:2,id:"1-2"}];
+  assert.deepEqual(legalSides(s, player, "1-2"), ["left"]);
+  assert.throws(() => passTurn(s, player), /قابلة للعب/);
+});
+
+test("pass is allowed when the current player has no legal tile and the boneyard is empty", () => {
+  const s = startRound(2, () => 0.45);
+  const player = s.current;
+  s.boneyard = [];
+  s.chain = [{a:2,b:5,id:"2-5"}];
+  s.hands[player] = [{a:0,b:0,id:"0-0"}];
+  const next = passTurn(s, player);
+  assert.equal(next.current, (player + 1) % 2);
+  assert.equal(next.passes, 1);
+});
+
 test("next round preserves match scores", () => {
   const s = startRound(2, () => 0.2);
   s.status = "round-over";
