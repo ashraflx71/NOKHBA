@@ -123,6 +123,7 @@ jobs:
           assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
           assert.ok(rootSW.includes('!key.startsWith("nokhba-domino-")'), 'main service worker must preserve the domino cache');
           assert.ok(rootSW.includes('!key.startsWith("nokhba-snakes-ladders-")'), 'main service worker must preserve the Snakes and Ladders cache');
+          assert.ok(rootSW.includes('!key.startsWith("nokhba-quiz-")'), 'main service worker must preserve the Quiz cache');
 
           for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW], ['domino service worker', dominoSW], ['snakes and ladders service worker', snakesSW], ['quiz service worker', quizSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
