@@ -137,3 +137,38 @@ test("rejects JSON null, arrays, and scalar bodies without throwing", async () =
     assert.equal(response.status, 400);
   }
 });
+
+
+test("rejects central credentials shorter than AI CORE's 32-character minimum", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("must not call"); };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(),
+      env: { NOKHBA_APP_KEY: "x".repeat(31) }
+    });
+    assert.equal(response.status, 503);
+    assert.equal(calls, 0);
+    assert.match((await response.json()).error, /المركزية غير مهيأة/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rejects central credentials longer than AI CORE's 512-character maximum", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("must not call"); };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(),
+      env: { NOKHBA_APP_KEY: "x".repeat(513) }
+    });
+    assert.equal(response.status, 503);
+    assert.equal(calls, 0);
+    assert.match((await response.json()).error, /المركزية غير مهيأة/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
