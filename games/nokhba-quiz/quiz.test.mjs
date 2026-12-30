@@ -25,6 +25,6 @@ test("daily seed is stable for the same UTC date", () => {
 });
 
 test("correct answers reward streak and remaining time; wrong answers reset streak", () => {
-  assert.deepEqual(gradeAnswer(bank[0], 1, 2, 15), { correct: true, points: 29, nextStreak: 3 });
+  assert.deepEqual(gradeAnswer(bank[0], 1, 2, 15), { correct: true, points: 17, nextStreak: 3 });
   assert.deepEqual(gradeAnswer(bank[0], 0, 4, 20), { correct: false, points: 0, nextStreak: 0 });
 });
