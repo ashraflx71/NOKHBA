@@ -20,8 +20,18 @@ test("question selection respects category, count and valid answer indexes", () 
   assert.ok(chosen.every(q => q.category === "science" && q.answer < q.options.length));
 });
 
-test("daily seed is stable for the same UTC date", () => {
-  assert.equal(dailySeed(new Date("2026-12-30T01:00:00Z")), 20261230);
+test("a complete ten-question category round can be selected", () => {
+  const categoryBank = Array.from({ length: 10 }, (_, i) => ({
+    question: "سؤال " + i, category: "science", options: ["أ", "ب"], answer: i % 2
+  }));
+  const chosen = selectQuestions(categoryBank, { count: 10, category: "science", seed: 2026 });
+  assert.equal(chosen.length, 10);
+  assert.ok(chosen.every(q => q.category === "science"));
+});
+
+test("daily seed follows the supplied local calendar date", () => {
+  const date = new Date(2026, 11, 30, 23, 45, 0);
+  assert.equal(dailySeed(date), 20261230);
 });
 
 test("correct answers reward streak and remaining time; wrong answers reset streak", () => {

@@ -190,6 +190,10 @@ jobs:
           assert.equal(snakesRun.status, 0, snakesRun.stdout + snakesRun.stderr);
           assert.match(quiz, /NOKHBA QUIZ/);
           assert.match(quiz, /serviceWorker\.register\("\.\/sw\.js"\)/);
+          for (const category of ['science', 'geography', 'history', 'language', 'sports']) {
+            const categoryCount = (quiz.match(new RegExp('category:"' + category + '"', 'g')) || []).length;
+            assert.equal(categoryCount, 10, category + ' must have ten quiz questions');
+          }
           assert.match(quizEngine, /export function selectQuestions/);
           const quizRun = spawnSync(process.execPath, ['--test', 'games/nokhba-quiz/quiz.test.mjs'], { encoding: 'utf8' });
           assert.equal(quizRun.status, 0, quizRun.stdout + quizRun.stderr);
