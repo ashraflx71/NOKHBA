@@ -91,17 +91,18 @@ function eightBallWinner(player, playerGroups, currentBalls, isFoul){
  return remaining===0?player:1-player;
 }
 function pocketBall(b){
- b.alive=false;b.vx=b.vy=0;turnPocketed=true;playTone();
+ b.alive=false;b.vx=b.vy=0;playTone();
  if(b.type==="cue"){foul=true;$("message").textContent="خطأ: دخلت الكرة البيضاء. الخصم يحصل على الكرة في يده."}
  else if(b.type==="eight"){
   const winner=eightBallWinner(player,groups,balls,foul),legalWin=winner===player;
   endGame(winner,legalWin?"أدخلت الكرة السوداء بعد إنهاء مجموعتك.":"دخلت الكرة السوداء قبل أوانها؛ يفوز الخصم.");
  }else if(groups[player]===null){
-  groups[player]=b.type==="solid"?"solid":"stripe";groups[1-player]=groups[player]==="solid"?"stripe":"solid";
+  groups[player]=b.type==="solid"?"solid":"stripe";groups[1-player]=groups[player]==="solid"?"stripe":"solid";turnPocketed=true;
   $("message").textContent="تم تحديد المجموعات: اللاعب "+(player+1)+" "+(groups[player]==="solid"?"السادة":"المخططة")+".";
- }else if(b.type===groups[player]){$("message").textContent="كرة صحيحة! لك تسديدة إضافية."}
+ }else if(b.type===groups[player]){turnPocketed=true;$("message").textContent="كرة صحيحة! لك تسديدة إضافية."}else{$("message").textContent="دخلت كرة من مجموعة الخصم؛ ينتقل الدور."}
 }
 function endGame(winner,msg){gameOver=true;moving=false;$("message").textContent=msg+" الفائز: اللاعب "+(winner+1)+" 🏆"}
+function shouldKeepTurn(pocketedOwnBall,isFoul){return Boolean(pocketedOwnBall)&&!isFoul}
 function physics(){
  for(const b of balls){if(!b.alive)continue;b.x+=b.vx;b.y+=b.vy;b.vx*=FRICTION;b.vy*=FRICTION;if(Math.abs(b.vx)<STOP)b.vx=0;if(Math.abs(b.vy)<STOP)b.vy=0;
   for(const [px,py] of pockets)if(Math.hypot(b.x-px,b.y-py)<POCKET_R){pocketBall(b);break}
@@ -121,7 +122,7 @@ function tick(){
  if(balls.every(b=>!b.alive||Math.abs(b.vx)<STOP&&Math.abs(b.vy)<STOP)){
   balls.forEach(b=>{b.vx=0;b.vy=0});moving=false;
   if(!gameOver){if(foul){player=1-player;const cue=balls[0];cue.alive=true;cue.x=280;cue.y=280;cue.vx=cue.vy=0}
-   else if(!turnPocketed)player=1-player;
+   else if(!shouldKeepTurn(turnPocketed,foul))player=1-player;
    updateLabels();if(!$("message").textContent.startsWith("خطأ"))$("message").textContent=turnPocketed?"أحسنت! استمر في دورك.":"انتهى الدور. اللاعب التالي يبدأ.";
   }
   draw();return;
@@ -132,6 +133,6 @@ $("reset").addEventListener("click",rack);$("newRack").addEventListener("click",
 $("sound").addEventListener("click",()=>{sound=!sound;$("sound").textContent="الصوت: "+(sound?"مفتوح":"مغلق");$("sound").setAttribute("aria-pressed",String(sound));if(sound)playTone()});
 if("serviceWorker"in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 rack();
-window.NOKHBA_BILLIARDS_TESTS={canvasSize:[W,H],balls:balls.length,pockets:pockets.length,friction:FRICTION,hasEightBall:balls.some(b=>b.type==="eight"),twoPlayers:true};
+window.NOKHBA_BILLIARDS_TESTS={canvasSize:[W,H],balls:balls.length,pockets:pockets.length,friction:FRICTION,hasEightBall:balls.some(b=>b.type==="eight"),twoPlayers:true,shouldKeepTurn};
 })();
 </script></body></html>
