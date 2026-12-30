@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createSet, startRound, legalSides, placeTile, drawTile, passTurn, nextRound } from "./engine.js";
+
+test("double-six set contains 28 unique tiles", () => {
+  const set = createSet();
+  assert.equal(set.length, 28);
+  assert.equal(new Set(set.map(t => t.id)).size, 28);
+});
+
+test("deal sizes are correct for two to four players", () => {
+  for (const count of [2,3,4]) {
+    const s = startRound(count, () => 0.37);
+    assert.equal(s.hands.length, count);
+    assert.equal(s.hands.reduce((n,h)=>n+h.length,0), count === 2 ? 14 : count * 5);
+    assert.equal(s.boneyard.length + s.hands.reduce((n,h)=>n+h.length,0), 28);
+  }
+});
+
+test("rejects unsupported player counts", () => {
+  assert.throws(() => startRound(1), RangeError);
+  assert.throws(() => startRound(5), RangeError);
+});
+
+test("first legal placement establishes both ends and removes the tile", () => {
+  const s = startRound(2, () => 0.21);
+  const player = s.current;
+  const tile = s.hands[player][0];
+  assert.deepEqual(legalSides(s, player, tile.id), ["right"]);
+  const next = placeTile(s, player, tile.id);
+  assert.equal(next.chain.length, 1);
+  assert.equal(next.hands[player].length, s.hands[player].length - 1);
+});
+
+test("matching tile can be placed on the left with correct orientation", () => {
+  const s = startRound(2, () => 0.61);
+  s.chain = [{a:2,b:5,id:"2-5"}];
+  s.hands[s.current] = [{a:1,b:2,id:"1-2"}];
+  const next = placeTile(s, s.current, "1-2", "left");
+  assert.deepEqual(next.chain[0], {a:1,b:2,id:"1-2"});
+});
+
+test("draw adds one tile without changing turn", () => {
+  const s = startRound(2, () => 0.45);
+  const player = s.current;
+  const n = s.hands[player].length;
+  const next = drawTile(s, player);
+  assert.equal(next.hands[player].length, n + 1);
+  assert.equal(next.current, player);
+  assert.equal(next.boneyard.length, s.boneyard.length - 1);
+});
+
+test("pass is blocked while boneyard has tiles", () => {
+  const s = startRound(2, () => 0.45);
+  assert.throws(() => passTurn(s, s.current));
+});
+
+test("next round preserves match scores", () => {
+  const s = startRound(2, () => 0.2);
+  s.status = "round-over";
+  s.scores = [35, 10];
+  const n = nextRound(s, () => 0.4);
+  assert.deepEqual(n.scores, [35,10]);
+  assert.equal(n.status, "playing");
+});
