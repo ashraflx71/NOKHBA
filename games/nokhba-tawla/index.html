@@ -156,7 +156,7 @@ function runComputerTurn(){
 function scheduleComputerTurn(){
   if(!playVsComputer||state.turn!==1||phase==="over"||phase==="opening"||computerPending)return;
   computerPending=true;
-  setTimeout(()=>{computerPending=false;if(!playVsComputer||state.turn!==1||phase==="over")return;if(phase==="roll")beginTurnRoll();if(phase==="playing")runComputerTurn();},450);
+  setTimeout(()=>{computerPending=false;if(!playVsComputer||state.turn!==1||phase==="over")return;if(phase==="roll"){computerPending=true;beginTurnRoll();computerPending=false;}if(phase==="playing")runComputerTurn();},450);
 }
 $("mode").addEventListener("click",()=>{playVsComputer=!playVsComputer;setMessage(playVsComputer?"تم تفعيل اللعب ضد الكمبيوتر؛ أنت الأحمر والكمبيوتر العاجي.":"تم إيقاف اللعب ضد الكمبيوتر؛ اللعب المحلي متاح للاعبين.");render();scheduleComputerTurn();});
 $("difficulty").addEventListener("change",event=>{computerLevel=event.target.value;save();});
