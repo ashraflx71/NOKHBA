@@ -121,11 +121,11 @@ jobs:
           assert.match(tennis, /points\\[winner\\]>points\\[1-winner\\]/, 'tennis must announce advantage for repeated deuce states');
           const scoringFns = ['pointText', 'gameWon', 'setWon'].map(name => {
             const start = tennis.indexOf('function ' + name + '(');
-            const end = tennis.indexOf('\\n}', start) + 2;
+            const end = tennis.indexOf('\n}', start) + 2;
             assert.ok(start >= 0 && end > 1, 'tennis scoring helper ' + name + ' must exist');
             return tennis.slice(start, end);
           });
-          const scoring = new Function(scoringFns.join('\\n') + '\\nreturn {pointText,gameWon,setWon};')();
+          const scoring = new Function(scoringFns.join('\n') + '\nreturn {pointText,gameWon,setWon};')();
           assert.equal(scoring.pointText(3, 3), '40', 'deuce display');
           assert.equal(scoring.pointText(4, 3), 'أفضلية', 'advantage display');
           assert.equal(scoring.pointText(5, 4), 'أفضلية', 'repeated advantage display');
