@@ -77,6 +77,8 @@ export function drawTile(state, player) {
 
 export function passTurn(state, player) {
   if (state.status !== "playing" || player !== state.current || state.boneyard.length) throw new Error("لا يمكن تمرير الدور الآن");
+  const canPlay = state.hands[player].some(tile => legalSides(state, player, tile.id).length > 0);
+  if (canPlay) throw new Error("لديك قطعة قابلة للعب؛ ضعها قبل تمرير الدور.");
   const next = structuredClone(state);
   next.passes++;
   if (next.passes >= next.hands.length) {
