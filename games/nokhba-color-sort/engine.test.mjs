@@ -16,7 +16,6 @@ test("allows pours only into empty or matching tubes with free capacity", () => 
   assert.equal(canPour(tubes, 0, 3), false);
   assert.equal(canPour(tubes, 1, 0), true);
   assert.equal(canPour(tubes, 0, 0), false);
-  assert.equal(canPour(tubes, 0, 3), false);
 });
 
 test("pours exactly one top ball without mutating the original", () => {
@@ -33,7 +32,7 @@ test("detects solved and unsolved tube arrangements", () => {
   assert.equal(isSolved([[0,0,0], [], [1,1,1,1]]), false);
 });
 
-test("generates deterministic reachable puzzles within tube capacity", () => {
+test("generates a mixed, capacity-safe puzzle with all balls present", () => {
   let seed = 123456;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const puzzle = makePuzzle(random, 40, 4);
@@ -41,6 +40,10 @@ test("generates deterministic reachable puzzles within tube capacity", () => {
   assert.ok(puzzle.every(t => t.length <= CAPACITY));
   assert.equal(puzzle.flat().length, 16);
   assert.equal(isSolved(puzzle), false);
+  assert.ok(puzzle.some(t => new Set(t).size > 1), "scramble should create at least one mixed tube");
+  for (let color = 0; color < 4; color++) {
+    assert.equal(puzzle.flat().filter(ball => ball === color).length, CAPACITY);
+  }
 });
 
 test("clone is independent", () => {
