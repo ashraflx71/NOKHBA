@@ -77,7 +77,7 @@ jobs:
           for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['backgammon service worker', backgammonSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
-            assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
+            assert.match(source, /(?:request|r)\.method\s*!==\s*"GET"/, label + ' must not intercept non-GET requests');
           }
 
           const script = challenge.match(/<script>([\s\S]*?)<\/script>/i);
