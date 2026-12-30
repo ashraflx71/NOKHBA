@@ -7,11 +7,13 @@ on:
       - main
     paths:
       - "index.html"
+      - "service-worker.js"
       - "games/**"
       - ".github/workflows/games-check.yml"
   pull_request:
     paths:
       - "index.html"
+      - "service-worker.js"
       - "games/**"
       - ".github/workflows/games-check.yml"
 
@@ -42,6 +44,7 @@ jobs:
           const challengeManifest = JSON.parse(await read('games/nokhba-challenge/manifest.json'));
           const portalSW = await read('games/sw.js');
           const challengeSW = await read('games/nokhba-challenge/sw.js');
+          const rootSW = await read('service-worker.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
@@ -51,6 +54,9 @@ jobs:
           assert.equal(challengeManifest.lang, 'ar');
           assert.equal(portalManifest.start_url, './');
           assert.equal(challengeManifest.start_url, './');
+
+          assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
 
           for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
