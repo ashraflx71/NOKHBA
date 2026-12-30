@@ -115,7 +115,7 @@ jobs:
 
           const puzzleScript = puzzle.match(/<script type="module">([\s\S]*?)<\/script>/i);
           assert.ok(puzzleScript, 'puzzle module script must exist');
-          assert.doesNotThrow(() => new Function(puzzleScript[1].replace(/^import .*?;\\s*/m, '')), 'puzzle JavaScript syntax');
+          assert.doesNotThrow(() => new Function(puzzleScript[1].replace(/^import .*?;\s*/m, '')), 'puzzle JavaScript syntax');
           assert.match(puzzle, /pointer|draggable|dragstart/, 'puzzle must support pointer or drag interaction');
           assert.match(puzzle, /nokhbaPuzzleBest_/, 'puzzle best score must persist locally');
           assert.match(puzzleSW, /nokhba-puzzle-/, 'puzzle cache must be isolated');
