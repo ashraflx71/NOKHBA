@@ -5,6 +5,7 @@ on:
     branches:
       - feature/nokhba-games-portal
       - feature/nokhba-egyptian-tawla-roadmap
+      - feature/nokhba-domino-pwa
       - main
     paths:
       - "index.html"
@@ -59,6 +60,10 @@ jobs:
           const tennis = await read('games/nokhba-tennis/index.html');
           const tennisManifest = JSON.parse(await read('games/nokhba-tennis/manifest.json'));
           const tennisSW = await read('games/nokhba-tennis/sw.js');
+          const domino = await read('games/nokhba-domino/index.html');
+          const dominoManifest = JSON.parse(await read('games/nokhba-domino/manifest.json'));
+          const dominoSW = await read('games/nokhba-domino/sw.js');
+          const dominoEngine = await read('games/nokhba-domino/engine.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
@@ -66,6 +71,7 @@ jobs:
           assert.match(portal, /href=["']\.\/nokhba-puzzle\/["']/, 'portal must link to Puzzle');
           assert.match(portal, /href=["']\.\/nokhba-billiards\/["']/, 'portal must link to Billiards');
           assert.match(portal, /href=["']\.\/nokhba-tennis\/["']/, 'portal must link to Tennis');
+          assert.match(portal, /nokhba-domino/, 'portal must include Domino link');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -86,14 +92,19 @@ jobs:
           assert.equal(tennisManifest.lang, 'ar');
           assert.equal(tennisManifest.dir, 'rtl');
           assert.equal(tennisManifest.start_url, './');
+          assert.equal(dominoManifest.display, 'standalone');
+          assert.equal(dominoManifest.lang, 'ar');
+          assert.equal(dominoManifest.dir, 'rtl');
+          assert.equal(dominoManifest.start_url, './');
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-puzzle-"\)/, 'main service worker must preserve the puzzle cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
+          assert.ok(rootSW.includes('!key.startsWith("nokhba-domino-")'), 'main service worker must preserve the domino cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW], ['domino service worker', dominoSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -131,6 +142,15 @@ jobs:
           assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
           assert.match(billiardsSW, /nokhba-billiards-/, 'billiards cache must be isolated');
           assert.match(billiards, /pointerdown/, 'billiards must support touch and pointer input');
+
+          const dominoScript = domino.match(/<script type="module">([\s\S]*?)<\/script>/i);
+          assert.ok(dominoScript, 'domino module script must exist');
+          assert.doesNotThrow(() => new Function(dominoScript[1].replace(/^import .*?;\s*/gm, '')), 'domino JavaScript syntax');
+          assert.match(domino, /NOKHBA_DOMINO_TESTS/, 'domino test hook must exist');
+          assert.match(dominoSW, /nokhba-domino-/, 'domino cache must be isolated');
+          assert.match(dominoEngine, /export function placeTile/, 'domino engine must expose tile placement');
+          const dominoRun = spawnSync(process.execPath, ['--test', 'games/nokhba-domino/engine.test.mjs'], { encoding: 'utf8' });
+          assert.equal(dominoRun.status, 0, dominoRun.stdout + dominoRun.stderr);
 
           const tennisScript = tennis.split('<script>')[1]?.split('</script>')[0];
           assert.ok(tennisScript, 'tennis script must exist');
