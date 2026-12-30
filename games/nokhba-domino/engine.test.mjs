@@ -106,3 +106,58 @@ test("draw remains available when no tile can be played", () => {
   assert.equal(next.hands[player].length, 2);
   assert.equal(next.current, player);
 });
+
+
+test("left placement reverses a tile when its second end matches the chain", () => {
+  const s = startRound(2, () => 0.61);
+  s.chain = [{ a: 2, b: 5, id: "2-5" }];
+  s.hands[s.current] = [{ a: 1, b: 2, id: "1-2" }];
+  const next = placeTile(s, s.current, "1-2", "left");
+  assert.deepEqual(next.chain[0], { a: 1, b: 2, id: "1-2" });
+  assert.deepEqual(s.chain, [{ a: 2, b: 5, id: "2-5" }]);
+  assert.deepEqual(s.hands[s.current], [{ a: 1, b: 2, id: "1-2" }]);
+});
+
+test("right placement reverses a tile when its first end matches the chain", () => {
+  const s = startRound(2, () => 0.61);
+  s.chain = [{ a: 2, b: 5, id: "2-5" }];
+  s.hands[s.current] = [{ a: 6, b: 5, id: "5-6" }];
+  const next = placeTile(s, s.current, "5-6", "right");
+  assert.deepEqual(next.chain.at(-1), { a: 6, b: 5, id: "5-6" });
+});
+
+test("rejects a legal tile placed on the wrong side without mutating state", () => {
+  const s = startRound(2, () => 0.61);
+  s.chain = [{ a: 2, b: 5, id: "2-5" }];
+  s.hands[s.current] = [{ a: 1, b: 2, id: "1-2" }];
+  const before = structuredClone(s);
+  assert.throws(() => placeTile(s, s.current, "1-2", "right"));
+  assert.deepEqual(s, before);
+});
+
+test("blocked round scores all remaining pips except the winning hand", () => {
+  const s = startRound(3, () => 0.45);
+  s.boneyard = [];
+  s.chain = [{ a: 2, b: 5, id: "2-5" }];
+  s.hands = [
+    [{ a: 0, b: 0, id: "0-0" }],
+    [{ a: 1, b: 1, id: "1-1" }],
+    [{ a: 3, b: 4, id: "3-4" }]
+  ];
+  s.current = 0;
+  const afterFirstPass = passTurn(s, 0);
+  const afterSecondPass = passTurn(afterFirstPass, 1);
+  const closed = passTurn(afterSecondPass, 2);
+  assert.equal(closed.status, "round-over");
+  assert.equal(closed.winner, 0);
+  assert.equal(closed.scores[0], 9);
+  assert.equal(closed.scores[1], 0);
+  assert.equal(closed.scores[2], 0);
+});
+
+test("next round is rejected before the current round ends and after the match ends", () => {
+  const playing = startRound(2, () => 0.21);
+  assert.throws(() => nextRound(playing), /لا يمكن/);
+  const finished = { ...playing, status: "match-over" };
+  assert.throws(() => nextRound(finished), /لا يمكن/);
+});
