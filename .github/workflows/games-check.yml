@@ -73,6 +73,10 @@ jobs:
           const quizManifest = JSON.parse(await read('games/nokhba-quiz/manifest.json'));
           const quizSW = await read('games/nokhba-quiz/sw.js');
           const quizEngine = await read('games/nokhba-quiz/quiz.js');
+          const chess = await read('games/nokhba-chess/index.html');
+          const chessManifest = JSON.parse(await read('games/nokhba-chess/manifest.json'));
+          const chessSW = await read('games/nokhba-chess/sw.js');
+          const chessEngine = await read('games/nokhba-chess/chess.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
@@ -83,6 +87,7 @@ jobs:
           assert.match(portal, /nokhba-domino/, 'portal must include Domino link');
           assert.ok(portal.includes('href="./nokhba-snakes-ladders/"'), 'portal must link to Snakes and Ladders');
           assert.ok(portal.includes('href="./nokhba-quiz/"'), 'portal must link to NOKHBA Quiz');
+          assert.ok(portal.includes('href="./nokhba-chess/"'), 'portal must link to NOKHBA Chess');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -115,6 +120,10 @@ jobs:
           assert.equal(quizManifest.lang, 'ar');
           assert.equal(quizManifest.dir, 'rtl');
           assert.equal(quizManifest.start_url, './');
+          assert.equal(chessManifest.display, 'standalone');
+          assert.equal(chessManifest.lang, 'ar');
+          assert.equal(chessManifest.dir, 'rtl');
+          assert.equal(chessManifest.start_url, './');
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
@@ -124,8 +133,9 @@ jobs:
           assert.ok(rootSW.includes('!key.startsWith("nokhba-domino-")'), 'main service worker must preserve the domino cache');
           assert.ok(rootSW.includes('!key.startsWith("nokhba-snakes-ladders-")'), 'main service worker must preserve the Snakes and Ladders cache');
           assert.ok(rootSW.includes('!key.startsWith("nokhba-quiz-")'), 'main service worker must preserve the Quiz cache');
+          assert.ok(rootSW.includes('!key.startsWith("nokhba-chess-")'), 'main service worker must preserve the Chess cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW], ['domino service worker', dominoSW], ['snakes and ladders service worker', snakesSW], ['quiz service worker', quizSW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW], ['domino service worker', dominoSW], ['snakes and ladders service worker', snakesSW], ['quiz service worker', quizSW], ['chess service worker', chessSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -197,6 +207,11 @@ jobs:
           assert.match(quizEngine, /export function selectQuestions/);
           const quizRun = spawnSync(process.execPath, ['--test', 'games/nokhba-quiz/quiz.test.mjs'], { encoding: 'utf8' });
           assert.equal(quizRun.status, 0, quizRun.stdout + quizRun.stderr);
+          assert.match(chess, /NOKHBA CHESS/);
+          assert.match(chess, /serviceWorker\.register\("\.\/sw\.js"\)/);
+          assert.match(chessEngine, /export function getLegalMoves/);
+          const chessRun = spawnSync(process.execPath, ['--test', 'games/nokhba-chess/chess.test.mjs'], { encoding: 'utf8' });
+          assert.equal(chessRun.status, 0, chessRun.stdout + chessRun.stderr);
 
           const tennisScript = tennis.split('<script>')[1]?.split('</script>')[0];
           assert.ok(tennisScript, 'tennis script must exist');
