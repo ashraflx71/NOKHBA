@@ -69,6 +69,7 @@ export function placeTile(state, player, tileId, side = "right") {
 
 export function drawTile(state, player) {
   if (state.status !== "playing" || player !== state.current || !state.boneyard.length) throw new Error("لا يمكن السحب الآن");
+  if (state.hands[player].some(tile => legalSides(state, player, tile.id).length > 0)) throw new Error("لديك قطعة قابلة للعب؛ العبها قبل السحب.");
   const next = structuredClone(state);
   next.hands[player].push(next.boneyard.pop());
   next.message = "سحبت قطعة من المخزون.";
