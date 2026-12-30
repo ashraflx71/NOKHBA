@@ -77,6 +77,7 @@ jobs:
           const chessManifest = JSON.parse(await read('games/nokhba-chess/manifest.json'));
           const chessSW = await read('games/nokhba-chess/sw.js');
           const chessEngine = await read('games/nokhba-chess/chess.js');
+          const chessAI = await read('games/nokhba-chess/ai.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
@@ -210,8 +211,12 @@ jobs:
           assert.match(chess, /NOKHBA CHESS/);
           assert.match(chess, /serviceWorker\.register\("\.\/sw\.js"\)/);
           assert.match(chessEngine, /export function getLegalMoves/);
+          assert.match(chess, /chooseComputerMove/);
+          assert.match(chessAI, /difficulty = \"easy\"/);
           const chessRun = spawnSync(process.execPath, ['--test', 'games/nokhba-chess/chess.test.mjs'], { encoding: 'utf8' });
           assert.equal(chessRun.status, 0, chessRun.stdout + chessRun.stderr);
+          const chessAIRun = spawnSync(process.execPath, ['--test', 'games/nokhba-chess/ai.test.mjs'], { encoding: 'utf8' });
+          assert.equal(chessAIRun.status, 0, chessAIRun.stdout + chessAIRun.stderr);
 
           const tennisScript = tennis.split('<script>')[1]?.split('</script>')[0];
           assert.ok(tennisScript, 'tennis script must exist');
