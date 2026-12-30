@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInitialState, getLegalMoves, parseSquare, playMove } from "./chess.js";
+import { createInitialState, getGameStatus, getLegalMoves, parseSquare, playMove } from "./chess.js";
 import { chooseComputerMove } from "./ai.js";
 
 test("computer returns a legal move in the starting position at every level", () => {
@@ -36,4 +36,19 @@ test("computer-selected move can be applied by the official chess engine", () =>
   const result = playMove(state, move.from, move.to, move.promotion || "q");
   assert.equal(result.error, null);
   assert.equal(result.state.turn, "b");
+});
+
+test("hard computer finds the immediate Fool's Mate", () => {
+  let state = createInitialState();
+  for (const [from, to] of [["f2","f3"],["e7","e5"],["g2","g4"]]) {
+    const result = playMove(state, parseSquare(from), parseSquare(to));
+    assert.equal(result.error, null);
+    state = result.state;
+  }
+  const move = chooseComputerMove(state, "hard");
+  assert.ok(move);
+  const result = playMove(state, move.from, move.to, move.promotion || "q");
+  assert.equal(result.error, null);
+  assert.equal(getGameStatus(result.state).status, "checkmate");
+  assert.equal(getGameStatus(result.state).winner, "b");
 });
