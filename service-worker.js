@@ -7,7 +7,7 @@
    NETWORK FIRST + OFFLINE SUPPORT
    ========================================= */
 
-const CACHE_NAME = "nokhba-v6.2";
+const CACHE_NAME = "nokhba-v6.3";
 
 const APP_FILES = [
   "./",
@@ -16,10 +16,10 @@ const APP_FILES = [
   "./hero-nokhba.svg",
   "./banner-nokhba.svg",
 
-  "./app.js?v=20261116-5",
-  "./ai-studio.js?v=20261119-3",
+  "./app.js?v=20261230-1",
+  "./ai-studio.js?v=20261230-1",
   "./products.js",
-  "./products-multi.js?v=20261117-7",
+  "./products-multi.js?v=20261230-1",
 
   "./about.html",
   "./contact.html",
