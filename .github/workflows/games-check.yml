@@ -52,11 +52,15 @@ jobs:
           const billiards = await read('games/nokhba-billiards/index.html');
           const billiardsManifest = JSON.parse(await read('games/nokhba-billiards/manifest.json'));
           const billiardsSW = await read('games/nokhba-billiards/sw.js');
+          const tennis = await read('games/nokhba-tennis/index.html');
+          const tennisManifest = JSON.parse(await read('games/nokhba-tennis/manifest.json'));
+          const tennisSW = await read('games/nokhba-tennis/sw.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
           assert.match(portal, /href=["']\.\/nokhba-memory\/["']/, 'portal must link to Memory');
           assert.match(portal, /href=["']\.\/nokhba-billiards\/["']/, 'portal must link to Billiards');
+          assert.match(portal, /href=["']\.\/nokhba-tennis\/["']/, 'portal must link to Tennis');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -69,13 +73,17 @@ jobs:
           assert.equal(billiardsManifest.display, 'standalone');
           assert.equal(billiardsManifest.lang, 'ar');
           assert.equal(billiardsManifest.start_url, './');
+          assert.equal(tennisManifest.display, 'standalone');
+          assert.equal(tennisManifest.lang, 'ar');
+          assert.equal(tennisManifest.dir, 'rtl');
+          assert.equal(tennisManifest.start_url, './');
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['billiards service worker', billiardsSW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -101,6 +109,16 @@ jobs:
           assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
           assert.match(billiardsSW, /nokhba-billiards-/, 'billiards cache must be isolated');
           assert.match(billiards, /pointerdown/, 'billiards must support touch and pointer input');
+
+          const tennisScript = tennis.split('<script>')[1]?.split('</script>')[0];
+          assert.ok(tennisScript, 'tennis script must exist');
+          assert.doesNotThrow(() => new Function(tennisScript), 'tennis JavaScript syntax');
+          assert.match(tennis, /NOKHBA_TENNIS_TESTS/, 'tennis test hook must exist');
+          assert.match(tennis, /mode===\"ai\"/, 'tennis must implement computer opponent mode');
+          assert.match(tennis, /gameWon\(a,b\)/, 'tennis must check game scoring');
+          assert.match(tennis, /setWon\(a,b\)/, 'tennis must check set scoring');
+          assert.match(tennis, /pointerdown/, 'tennis must support touch and pointer input');
+          assert.match(tennisSW, /nokhba-tennis-/, 'tennis cache must be isolated');
 
           for (const path of ['icon-192.png', 'icon-512.png']) {
             const { access } = await import('node:fs/promises');
