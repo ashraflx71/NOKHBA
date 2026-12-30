@@ -16,9 +16,16 @@ export function makePuzzle(rows, cols, random = Math.random) {
   if (!Number.isInteger(rows) || !Number.isInteger(cols) || rows < 2 || cols < 2 || rows * cols > 200) {
     throw new RangeError("Puzzle dimensions must be between 2 and 200 pieces.");
   }
+  if (typeof random !== "function") {
+    throw new TypeError("Random source must be a function.");
+  }
   const pieces = Array.from({ length: rows * cols }, (_, index) => index);
   for (let i = pieces.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
+    const sample = random();
+    if (!Number.isFinite(sample) || sample < 0 || sample >= 1) {
+      throw new RangeError("Random source must return a number in [0, 1).");
+    }
+    const j = Math.floor(sample * (i + 1));
     [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
   }
   if (pieces.every((piece, index) => piece === index)) {
