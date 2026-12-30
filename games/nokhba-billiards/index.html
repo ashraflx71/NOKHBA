@@ -89,7 +89,7 @@ function pocketBall(b){
  b.alive=false;b.vx=b.vy=0;turnPocketed=true;playTone();
  if(b.type==="cue"){foul=true;$("message").textContent="خطأ: دخلت الكرة البيضاء. الخصم يحصل على الكرة في يده."}
  else if(b.type==="eight"){
-  const remaining=balls.filter(x=>x.alive&&x.type!=="cue"&&x.type!=="eight"&&groups[player]&&x.type!==groups[player]).length;
+  const remaining=balls.filter(x=>x.alive&&x.type!=="cue"&&x.type!=="eight"&&groups[player]&&x.type===groups[player]).length;
   endGame(remaining===0&&!foul?player:1-player,remaining===0&&!foul?"أدخلت الكرة السوداء بعد إنهاء مجموعتك.":"دخلت الكرة السوداء قبل أوانها؛ يفوز الخصم.");
  }else if(groups[player]===null){
   groups[player]=b.type==="solid"?"solid":"stripe";groups[1-player]=groups[player]==="solid"?"stripe":"solid";
