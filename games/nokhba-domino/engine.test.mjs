@@ -108,12 +108,12 @@ test("draw remains available when no tile can be played", () => {
 });
 
 
-test("left placement keeps orientation when the first end matches the chain", () => {
+test("left placement reverses a tile when its second end matches the chain", () => {
   const s = startRound(2, () => 0.61);
   s.chain = [{ a: 2, b: 5, id: "2-5" }];
   s.hands[s.current] = [{ a: 2, b: 1, id: "1-2" }];
   const next = placeTile(s, s.current, "1-2", "left");
-  assert.deepEqual(next.chain[0], { a: 2, b: 1, id: "1-2" });
+  assert.deepEqual(next.chain[0], { a: 1, b: 2, id: "1-2" });
   assert.deepEqual(s.chain, [{ a: 2, b: 5, id: "2-5" }]);
   assert.deepEqual(s.hands[s.current], [{ a: 2, b: 1, id: "1-2" }]);
 });
