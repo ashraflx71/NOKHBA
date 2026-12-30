@@ -71,6 +71,7 @@ jobs:
           assert.match(portal, /href=["']\.\/nokhba-puzzle\/["']/, 'portal must link to Puzzle');
           assert.match(portal, /href=["']\.\/nokhba-billiards\/["']/, 'portal must link to Billiards');
           assert.match(portal, /href=["']\.\/nokhba-tennis\/["']/, 'portal must link to Tennis');
+          assert.match(portal, /nokhba-domino/, 'portal must include Domino link');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -101,8 +102,9 @@ jobs:
           assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-puzzle-"\)/, 'main service worker must preserve the puzzle cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
+          assert.ok(rootSW.includes('!key.startsWith("nokhba-domino-")'), 'main service worker must preserve the domino cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW], ['domino service worker', dominoSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
