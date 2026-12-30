@@ -1,6 +1,8 @@
 const CORE_AI_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai";
 const MAX_PROMPT_LENGTH = 1800;
 const MAX_BODY_BYTES = 4 * 1024;
+const MIN_APP_KEY_LENGTH = 32;
+const MAX_APP_KEY_LENGTH = 512;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -103,15 +105,16 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "الطلب طويل جدًا. اختصره إلى 1800 حرف." }, 413);
   }
 
-  // Fail closed: never bypass the central credential, authentication, or
-  // global rate limiter with a direct Workers AI fallback.
-  if (typeof env.NOKHBA_APP_KEY !== "string" || env.NOKHBA_APP_KEY.length === 0) {
+  // Match AI CORE credential bounds and fail closed; never bypass central
+  // authentication or its global rate limiter with a direct Workers AI fallback.
+  const appKey = env.NOKHBA_APP_KEY;
+  if (typeof appKey !== "string" ||
+      appKey.length < MIN_APP_KEY_LENGTH ||
+      appKey.length > MAX_APP_KEY_LENGTH) {
     return json({
       error: "بوابة الذكاء الاصطناعي المركزية غير مهيأة لهذا الموقع. يرجى المحاولة لاحقًا."
     }, 503);
   }
-
-
 
   try {
     return json({ answer: await runCentralGateway(prompt, env) });
