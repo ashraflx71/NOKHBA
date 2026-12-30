@@ -108,22 +108,22 @@ test("draw remains available when no tile can be played", () => {
 });
 
 
-test("left placement reverses a tile when its second end matches the chain", () => {
+test("left placement reverses a tile when its first end matches the chain", () => {
   const s = startRound(2, () => 0.61);
   s.chain = [{ a: 2, b: 5, id: "2-5" }];
-  s.hands[s.current] = [{ a: 1, b: 2, id: "1-2" }];
+  s.hands[s.current] = [{ a: 2, b: 1, id: "1-2" }];
   const next = placeTile(s, s.current, "1-2", "left");
   assert.deepEqual(next.chain[0], { a: 1, b: 2, id: "1-2" });
   assert.deepEqual(s.chain, [{ a: 2, b: 5, id: "2-5" }]);
   assert.deepEqual(s.hands[s.current], [{ a: 1, b: 2, id: "1-2" }]);
 });
 
-test("right placement reverses a tile when its first end matches the chain", () => {
+test("right placement reverses a tile when its second end matches the chain", () => {
   const s = startRound(2, () => 0.61);
   s.chain = [{ a: 2, b: 5, id: "2-5" }];
   s.hands[s.current] = [{ a: 6, b: 5, id: "5-6" }];
   const next = placeTile(s, s.current, "5-6", "right");
-  assert.deepEqual(next.chain.at(-1), { a: 6, b: 5, id: "5-6" });
+  assert.deepEqual(next.chain.at(-1), { a: 5, b: 6, id: "5-6" });
 });
 
 test("rejects a legal tile placed on the wrong side without mutating state", () => {
