@@ -6,6 +6,7 @@
 - `/games/`: بوابة الألعاب، ولها PWA وملف manifest وService Worker مستقل.
 - `/games/nokhba-challenge/`: لعبة NOKHBA CHALLENGE كتطبيق PWA مستقل.
 - `/games/nokhba-memory/`: لعبة NOKHBA MEMORY بثلاثة مستويات كتطبيق PWA مستقل.
+- `/games/nokhba-backgammon/`: طاولة نخبة المصرية، لعبة طاولة لشخصين كتطبيق PWA مستقل (قيد الاختبار).
 - الألعاب غير المكتملة تظهر كقيد التطوير/ضمن الخطة، ولا تُعرض كألعاب جاهزة.
 
 ## معايير إضافة كل لعبة
