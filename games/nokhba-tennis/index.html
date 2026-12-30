@@ -70,8 +70,8 @@ function updateUI(){
  $("topControlName").textContent=mode==="ai"?"الكمبيوتر":"اللاعب 2";
  $("nameBottom").textContent="اللاعب 1";$("bottomControlName").textContent="اللاعب 1";
  $("topControls").style.display=mode==="ai"?"none":"flex";
- $("scoreTop").textContent=tieBreak?tiePoints[1]:pointText(points[1]);
- $("scoreBottom").textContent=tieBreak?tiePoints[0]:pointText(points[0]);
+ $("scoreTop").textContent=tieBreak?tiePoints[1]:pointText(points[1],points[0]);
+ $("scoreBottom").textContent=tieBreak?tiePoints[0]:pointText(points[0],points[1]);
  $("detailTop").textContent="الأشواط: "+games[1]+" · المجموعات: "+sets[1];
  $("detailBottom").textContent="الأشواط: "+games[0]+" · المجموعات: "+sets[0];
  $("setNumber").textContent=(sets[0]+sets[1]+1)+" / 3";
@@ -128,7 +128,7 @@ function pointWinner(winner,reason){
   }else{
    if(points[0]===3&&points[1]===3)$("status").textContent="تعادل 40–40 · الأفضلية مطلوبة.";
    else if(points[winner]===4)$("status").textContent="أفضلية لـ "+playerName(winner)+".";
-   else $("status").textContent=reason+" · النقاط: "+pointText(points[0],points[1])+" - "+pointText(points[1],points[0])+".;
+   else $("status").textContent=reason+" · النقاط: "+pointText(points[0],points[1])+" - "+pointText(points[1],points[0])+".";
   }
  }
  updateUI();draw();
