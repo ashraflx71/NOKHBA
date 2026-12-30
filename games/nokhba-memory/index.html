@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="NOKHBA MEMORY — لعبة ذاكرة عربية مجانية من نخبة.">
+  <meta name="application-name" content="NOKHBA MEMORY">
+  <title>NOKHBA MEMORY | لعبة الذاكرة</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="../../icon-192.png">
+  <link rel="apple-touch-icon" href="../../icon-192.png">
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#151515;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#393326;--good:#91c79c}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#3a2e13 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+    a{color:var(--gold2);text-decoration:none}.wrap{width:min(720px,100%);margin:auto;padding:18px 15px 36px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0 17px;border-bottom:1px solid #ffffff18}.brand{font-weight:950;letter-spacing:.07em;color:var(--gold2)}.back{font-size:.88rem}
+    header{text-align:center;padding:28px 8px 20px}h1{font-size:clamp(2rem,8vw,3.2rem);line-height:1.1;margin:0;color:var(--gold2)}header p{color:var(--muted);line-height:1.8;margin:10px auto 0;max-width:520px}
+    .panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#191811,#101010);padding:16px;margin-top:14px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.field{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}select,button{font:inherit}select{background:#090909;color:var(--text);border:1px solid #6b5930;border-radius:10px;padding:9px 11px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.stat{background:#0b0b0b;border:1px solid #393326;border-radius:13px;padding:10px 6px;text-align:center}.stat strong{display:block;color:var(--gold2);font-size:1.3rem;font-variant-numeric:tabular-nums}.stat span{font-size:.75rem;color:var(--muted)}
+    .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:17px}.card{aspect-ratio:1;border:1px solid #756034;border-radius:14px;background:linear-gradient(145deg,#292313,#12110d);color:var(--gold2);font-size:clamp(1.55rem,8vw,2.55rem);font-weight:800;display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 14px #0005;transition:transform .15s,border-color .15s,background .15s}.card:focus-visible,.action:focus-visible,select:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}.card:not(:disabled):active{transform:scale(.96)}.card.open,.card.matched{background:#f0d88c;color:#17130a;border-color:#f0d88c}.card.matched{background:#233328;color:#c9f0d1;border-color:#537c5c;cursor:default}.card:disabled{cursor:default}
+    .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}.action{border:1px solid #8f7337;border-radius:12px;background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;font-weight:900;padding:11px 19px;cursor:pointer}.action.secondary{background:#111;color:var(--gold2);border-color:#51462c}
+    .message{min-height:30px;text-align:center;color:var(--gold2);font-weight:700;margin:14px 0 0;line-height:1.6}.message.success{color:var(--good)}.hint{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.8;margin:14px 4px 0}
+    footer{text-align:center;color:#8f8878;font-size:.78rem;line-height:1.8;margin-top:22px}
+    @media(max-width:390px){.wrap{padding-inline:11px}.board{gap:7px}.card{border-radius:11px}.panel{padding:12px}.stat strong{font-size:1.15rem}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="top"><a class="brand" href="../" aria-label="بوابة ألعاب نخبة">✦ NOKHBA GAMES</a><a class="back" href="../">العودة إلى الألعاب ←</a></nav>
+  <header><h1>NOKHBA MEMORY</h1><p>اقلب البطاقات، اعثر على الأزواج المتطابقة، ودرّب ذاكرتك في تجربة عربية بسيطة.</p></header>
+  <section class="panel" aria-label="لعبة الذاكرة">
+    <div class="toolbar">
+      <label class="field" for="level">مستوى الصعوبة
+        <select id="level">
+          <option value="easy">سهل · 6 أزواج</option>
+          <option value="medium" selected>متوسط · 8 أزواج</option>
+          <option value="hard">متقدم · 10 أزواج</option>
+        </select>
+      </label>
+      <button class="action secondary" id="restart" type="button">جولة جديدة</button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><strong id="moves">0</strong><span>المحاولات</span></div>
+      <div class="stat"><strong id="time">00:00</strong><span>الوقت</span></div>
+      <div class="stat"><strong id="best">—</strong><span>أفضل محاولات</span></div>
+    </div>
+    <div class="board" id="board" aria-label="بطاقات الذاكرة"></div>
+    <p class="message" id="message" role="status" aria-live="polite">اختر بطاقتين للعثور على زوج متطابق.</p>
+    <div class="actions"><button class="action" id="newGame" type="button">ابدأ من جديد</button></div>
+    <p class="hint">تُحفظ أفضل نتيجة على هذا الجهاز فقط. لا يوجد حساب أو تسجيل دخول أو إعلانات أو مشتريات.</p>
+  </section>
+  <footer>© NOKHBA MEMORY · لعبة مجانية ضمن منظومة نخبة<br><a href="../../">موقع نخبة الرئيسي</a></footer>
+</main>
+<script>
+(() => {
+  "use strict";
+  const symbols = ["🍎","🚀","🌟","🐬","🎈","🍀","⚽","🎨","🦋","🌈"];
+  const sizes = {easy:6, medium:8, hard:10};
+  const board = document.getElementById("board");
+  const movesEl = document.getElementById("moves");
+  const timeEl = document.getElementById("time");
+  const bestEl = document.getElementById("best");
+  const message = document.getElementById("message");
+  const level = document.getElementById("level");
+  let deck = [], opened = [], matched = new Set(), moves = 0, seconds = 0;
+  let started = false, locked = false, timer = null, roundToken = 0;
+
+  function shuffle(items) {
+    const result = items.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+  function formatTime(value) {
+    return String(Math.floor(value / 60)).padStart(2,"0") + ":" + String(value % 60).padStart(2,"0");
+  }
+  function bestKey() { return "nokhbaMemoryBest_" + level.value; }
+  function readBest() {
+    try { const value = Number(localStorage.getItem(bestKey())); return Number.isFinite(value) && value > 0 ? value : null; }
+    catch (_) { return null; }
+  }
+  function updateStats() {
+    movesEl.textContent = String(moves);
+    timeEl.textContent = formatTime(seconds);
+    const best = readBest();
+    bestEl.textContent = best === null ? "—" : String(best);
+  }
+  function startTimer() {
+    if (started) return;
+    started = true;
+    timer = window.setInterval(() => { seconds++; timeEl.textContent = formatTime(seconds); }, 1000);
+  }
+  function stopTimer() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+  }
+  function finishRound() {
+    stopTimer();
+    let record = false;
+    const best = readBest();
+    if (best === null || moves < best) {
+      try { localStorage.setItem(bestKey(), String(moves)); record = true; } catch (_) {}
+    }
+    message.textContent = record ? "أحسنت! رقم قياسي جديد على هذا الجهاز 🎉" : "ممتاز! أكملت جميع الأزواج بنجاح 🎉";
+    message.classList.add("success");
+    updateStats();
+  }
+  function chooseCard(index, button) {
+    if (locked || matched.has(index) || opened.includes(index)) return;
+    startTimer();
+    opened.push(index);
+    button.textContent = deck[index];
+    button.classList.add("open");
+    button.setAttribute("aria-label", "بطاقة مكشوفة " + deck[index]);
+    if (opened.length !== 2) return;
+    moves++;
+    updateStats();
+    const [first, second] = opened;
+    const buttons = [board.children[first], board.children[second]];
+    if (deck[first] === deck[second]) {
+      matched.add(first); matched.add(second);
+      buttons.forEach(item => { item.classList.remove("open"); item.classList.add("matched"); item.disabled = true; item.setAttribute("aria-label","زوج متطابق"); });
+      opened = [];
+      message.textContent = "زوج صحيح! واصل البحث.";
+      if (matched.size === deck.length) finishRound();
+    } else {
+      locked = true;
+      message.textContent = "ليستا متطابقتين. حاول تذكر مكانهما.";
+      const token = roundToken;
+      window.setTimeout(() => {
+        if (token !== roundToken) return;
+        buttons.forEach(item => { item.textContent = "؟"; item.classList.remove("open"); item.setAttribute("aria-label","بطاقة مخفية"); });
+        opened = [];
+        locked = false;
+      }, 750);
+    }
+  }
+  function newGame() {
+    roundToken++;
+    stopTimer();
+    const count = sizes[level.value];
+    deck = shuffle([...symbols.slice(0,count), ...symbols.slice(0,count)]);
+    opened = []; matched = new Set(); moves = 0; seconds = 0; started = false; locked = false;
+    board.innerHTML = "";
+    message.classList.remove("success");
+    message.textContent = "اختر بطاقتين للعثور على زوج متطابق.";
+    deck.forEach((_, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "card";
+      button.textContent = "؟";
+      button.setAttribute("aria-label","بطاقة مخفية");
+      button.addEventListener("click", () => chooseCard(index, button));
+      board.append(button);
+    });
+    updateStats();
+  }
+  document.getElementById("restart").addEventListener("click", newGame);
+  document.getElementById("newGame").addEventListener("click", newGame);
+  level.addEventListener("change", newGame);
+  newGame();
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
