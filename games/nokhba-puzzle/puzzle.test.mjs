@@ -11,6 +11,24 @@ test("all advertised levels create complete unique permutations", () => {
   }
 });
 
+test("shuffle remains a valid permutation at random source boundaries", () => {
+  for (const randomValue of [0, Number.MIN_VALUE, 1 - Number.EPSILON]) {
+    for (const { rows, cols } of Object.values(LEVELS)) {
+      const pieces = makePuzzle(rows, cols, () => randomValue);
+      assert.equal(pieces.length, rows * cols);
+      assert.deepEqual([...pieces].sort((a,b) => a-b), Array.from({length:rows*cols},(_,i)=>i));
+      assert.equal(isSolved(pieces), false);
+    }
+  }
+});
+
+test("shuffle rejects invalid random sources and out-of-range values", () => {
+  assert.throws(() => makePuzzle(3, 4, null), TypeError);
+  for (const invalid of [-0.01, 1, NaN, Infinity, -Infinity]) {
+    assert.throws(() => makePuzzle(3, 4, () => invalid), RangeError);
+  }
+});
+
 test("puzzle rejects invalid dimensions", () => {
   assert.throws(() => makePuzzle(1, 4), RangeError);
   assert.throws(() => makePuzzle(20, 20), RangeError);
