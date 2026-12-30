@@ -56,6 +56,7 @@ jobs:
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
           assert.match(portal, /href=["']\.\/nokhba-memory\/["']/, 'portal must link to Memory');
+          assert.match(portal, /href=["']\.\/nokhba-billiards\/["']/, 'portal must link to Billiards');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -96,7 +97,7 @@ jobs:
 
           const billiardsScript = billiards.split('<script>')[1]?.split('</script>')[0];
           assert.ok(billiardsScript, 'billiards script must exist');
-          assert.doesNotThrow(() => new Function(billiardsScript[1]), 'billiards JavaScript syntax');
+          assert.doesNotThrow(() => new Function(billiardsScript), 'billiards JavaScript syntax');
           assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
           assert.match(billiards, /nokhba-billiards-/, 'billiards cache must be isolated');
           assert.match(billiards, /pointerdown/, 'billiards must support touch and pointer input');
