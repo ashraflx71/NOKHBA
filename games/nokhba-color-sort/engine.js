@@ -34,21 +34,28 @@ export function isSolved(tubes) {
   );
 }
 
+// Reverse only moves whose undo is legal under the normal color-matching rule.
+// This creates mixed tubes while preserving a known path back to the solved state.
 export function makePuzzle(random = Math.random, steps = 32, colorCount = 4) {
   const tubes = solvedTubes(colorCount);
   let previous = null;
   for (let step = 0; step < steps; step++) {
     const moves = [];
     for (let from = 0; from < tubes.length; from++) {
+      const source = tubes[from];
+      if (!source.length) continue;
+      const color = source[source.length - 1];
+      if (source.length > 1 && source[source.length - 2] !== color) continue;
       for (let to = 0; to < tubes.length; to++) {
-        if (canPour(tubes, from, to) && !(previous && previous.from === to && previous.to === from)) {
-          const color = tubes[from][tubes[from].length - 1];
-          if (tubes[to].length === 0 || tubes[to][tubes[to].length - 1] !== color) moves.push({ from, to });
-        }
+        if (from === to || tubes[to].length >= CAPACITY) continue;
+        if (previous && previous.from === to && previous.to === from) continue;
+        moves.push({ from, to, mixed: tubes[to].length > 0 && tubes[to][tubes[to].length - 1] !== color });
       }
     }
     if (!moves.length) break;
-    const move = moves[Math.floor(random() * moves.length)];
+    const mixedMoves = moves.filter(move => move.mixed);
+    const choices = mixedMoves.length ? mixedMoves : moves;
+    const move = choices[Math.floor(random() * choices.length)];
     const color = tubes[move.from].pop();
     tubes[move.to].push(color);
     previous = move;
