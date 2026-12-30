@@ -1,0 +1,46 @@
+name: NOKHBA Block Puzzle Checks
+on:
+  push:
+    branches: [feature/nokhba-block-puzzle-20261230, main]
+    paths: ["games/nokhba-block-puzzle/**", ".github/workflows/block-puzzle-check.yml"]
+  pull_request:
+    paths: ["games/nokhba-block-puzzle/**", ".github/workflows/block-puzzle-check.yml"]
+permissions:
+  contents: read
+jobs:
+  block-puzzle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate standalone PWA and game source
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const html = await readFile('games/nokhba-block-puzzle/index.html', 'utf8');
+          const manifest = JSON.parse(await readFile('games/nokhba-block-puzzle/manifest.json', 'utf8'));
+          const sw = await readFile('games/nokhba-block-puzzle/sw.js', 'utf8');
+          const engine = await readFile('games/nokhba-block-puzzle/engine.js', 'utf8');
+          const portal = await readFile('games/index.html', 'utf8');
+          assert.equal(manifest.display, 'standalone');
+          assert.equal(manifest.lang, 'ar');
+          assert.equal(manifest.dir, 'rtl');
+          assert.equal(manifest.scope, './');
+          assert.match(html, /dir="rtl"/);
+          assert.match(html, /serviceWorker\.register\("\.\/sw\.js"\)/);
+          assert.match(html, /NOKHBA BLOCK PUZZLE/);
+          assert.match(html, /اختر شكلاً/);
+          assert.match(portal, /href="\.\/nokhba-block-puzzle\//);
+          assert.match(sw, /nokhba-block-puzzle-/);
+          assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/);
+          assert.match(sw, /request\.method !== "GET"/);
+          assert.doesNotThrow(() => new Function(sw));
+          assert.match(engine, /export function canPlace/);
+          assert.match(engine, /export function placeShape/);
+          console.log('NOKHBA Block Puzzle PWA static checks passed.');
+          NODE
+      - name: Run block placement and line-clear regression tests
+        run: node --test games/nokhba-block-puzzle/engine.test.mjs
