@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="NOKHBA TAWLA — لعبة الطاولة المصرية للاعبين على جهاز واحد.">
+<link rel="manifest" href="./manifest.json">
+<title>NOKHBA TAWLA | الطاولة المصرية</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--gold:#d7b45a;--gold2:#f1d88d;--ink:#f7f4eb;--muted:#b8b1a0;--line:#4b4029;--wood:#50351f;--felt:#164b3b;--cream:#f5e7c7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3a2e13 0,transparent 48%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(1040px,100%);margin:auto;padding:18px 12px 34px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff18;padding:4px 2px 14px}.brand{color:var(--gold2);font-weight:900;letter-spacing:.08em}.back{color:var(--muted);font-size:.85rem}
+header{text-align:center;padding:23px 8px 18px}h1{margin:0;color:var(--gold2);font-size:clamp(1.8rem,6vw,3rem)}header p{margin:8px 0 0;color:var(--muted);line-height:1.7}
+.statusbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#111}
+.status{font-weight:800;color:var(--gold2)}.dice{display:flex;gap:7px;align-items:center}.die{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#f4ead2;color:#17130b;font-size:1.2rem;font-weight:950;box-shadow:inset 0 -3px #c6b48f}
+.board-shell{padding:10px;border:2px solid #8d6a35;border-radius:18px;background:linear-gradient(145deg,#5b3b20,#2c1d12);box-shadow:0 15px 45px #0009}
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:9px;border-radius:11px;background:linear-gradient(90deg,#174a39,#0f352b);min-height:290px}
+.point{position:relative;min-width:0;min-height:125px;border:1px solid #ffffff22;border-radius:5px;background:linear-gradient(180deg,#b17b42 0 50%,#5b3a22 50%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 1px;cursor:pointer}
+.point:nth-child(3n+1){background:linear-gradient(180deg,#ead6ad 0 50%,#725033 50%);color:#21170f}
+.point:focus-visible,.bar button:focus-visible,.controls button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.point.dest{outline:3px solid var(--gold2);outline-offset:-3px;background:linear-gradient(180deg,#b99442,#74501f)}
+.point.selected{outline:3px solid #fff;outline-offset:-3px}
+.point .number{font-size:.68rem;font-weight:800;opacity:.85}
+.stack{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px}
+.checker{width:clamp(13px,2.6vw,22px);height:clamp(13px,2.6vw,22px);border-radius:50%;border:2px solid #3c2b18;box-shadow:inset 0 2px 2px #ffffff9c,0 1px 2px #0009}
+.checker.light{background:radial-gradient(circle at 35% 28%,#fff8e9,#c9b88f 75%);border-color:#756344}
+.checker.dark{background:radial-gradient(circle at 35% 28%,#bd4b37,#581b19 78%);border-color:#2b1110}
+.count{font-size:.7rem;font-weight:900;background:#0a0a0acc;color:white;padding:1px 5px;border-radius:10px;margin-top:3px}
+.mid{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 3px;color:var(--muted);font-size:.82rem}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar button,.controls button{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#171510;color:var(--ink);font:inherit;font-weight:750;cursor:pointer}.bar button:disabled,.controls button:disabled{opacity:.4;cursor:not-allowed}
+.bar button.active{border-color:var(--gold2);color:var(--gold2)}.off{color:var(--muted)}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}.controls button.primary{background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;border-color:#8f7337}
+.help{margin:15px 0 0;padding:13px 15px;border:1px solid var(--line);border-radius:13px;color:var(--muted);line-height:1.8;font-size:.88rem;background:#111}
+.message{min-height:26px;margin:10px 2px 0;color:var(--gold2);font-weight:700;text-align:center}
+footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:22px;line-height:1.8}
+@media(max-width:560px){.wrap{padding-inline:8px}.board-shell{padding:5px}.board{gap:2px;padding:5px;min-height:230px}.point{min-height:105px;padding:3px 0}.point .number{font-size:.58rem}.checker{width:clamp(11px,3vw,17px);height:clamp(11px,3vw,17px);border-width:1px}.stack{gap:1px}.count{font-size:.6rem;padding:0 3px}.statusbar{padding:9px}.die{width:33px;height:33px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><a class="brand" href="../">✦ NOKHBA GAMES</a><a class="back" href="../">العودة إلى بوابة الألعاب ←</a></div>
+  <header><h1>NOKHBA TAWLA</h1><p>الطاولة المصرية · لاعبان على الجهاز نفسه · العب بالنرد وحرّك أحجارك بذكاء</p></header>
+  <section class="statusbar" aria-live="polite">
+    <div><div class="status" id="turn">رمي نرد البداية</div><small id="substatus">الأحمر والعاجي — ١٥ حجراً لكل لاعب</small></div>
+    <div class="dice" id="dice" aria-label="نتيجة النرد"><span class="die">–</span><span class="die">–</span></div>
+  </section>
+  <section class="board-shell" aria-label="لوحة الطاولة">
+    <div class="board" id="board" aria-label="نقاط اللعب"></div>
+    <div class="mid">
+      <div class="bar">
+        <button id="bar0" type="button" aria-label="أحجار الأحمر خارج اللوحة">الأحمر على الحاجز: 0</button>
+        <button id="bar1" type="button" aria-label="أحجار العاجي خارج اللوحة">العاجي على الحاجز: 0</button>
+      </div>
+      <div class="off"><span id="off0">الأحمر خارج: 0</span> · <span id="off1">العاجي خارج: 0</span></div>
+    </div>
+  </section>
+  <div class="message" id="message" role="status" aria-live="polite">ابدأ برمي نرد البداية.</div>
+  <div class="controls">
+    <button class="primary" id="roll" type="button">🎲 رمي النرد</button>
+    <button id="pass" type="button" hidden>تمرير الدور</button>
+    <button id="new" type="button">لعبة جديدة</button>
+  </div>
+  <div class="help"><strong>طريقة اللعب:</strong> الأحمر يتحرك من النقطة ١ إلى ٢٤، والعاجي من ٢٤ إلى ١. لا يمكن الوقوف على نقطة يشغلها حجرا خصم أو أكثر. إذا ضربت حجراً منفرداً ينتقل إلى الحاجز ويجب إدخاله أولاً. بعد جمع أحجارك الخمسة عشر في ربعك الأخير يمكنك إخراجها. اضغط على حجر لاختياره ثم على نقطة الوصول المضيئة. هذه نسخة محلية للاعبين على الجهاز نفسه.</div>
+  <footer>© NOKHBA GAMES · تُحفظ حالة الجولة محلياً على هذا الجهاز.</footer>
+</main>
+<script type="module">
+import {createInitialState,legalTurnSequences,applyMove,hasWon,pipCount} from "./engine.js";
+const $ = id => document.getElementById(id);
+const players = ["الأحمر","العاجي"];
+let state = createInitialState(), dice = [], plans = [], selected = undefined, phase = "opening", message = "ابدأ برمي نرد البداية.";
+const copy = value => JSON.parse(JSON.stringify(value));
+function save(){try{localStorage.setItem("nokhbaTawlaSave",JSON.stringify({state,dice,plans,phase,message}));}catch{}}
+function restore(){try{const raw=localStorage.getItem("nokhbaTawlaSave");if(!raw)return;const s=JSON.parse(raw);if(s&&Array.isArray(s.state?.board)&&s.state.board.length===24&&Array.isArray(s.state.bar)&&Array.isArray(s.state.off)&&[0,1].includes(s.state.turn)&&["opening","roll","playing","over"].includes(s.phase)){state=s.state;dice=s.dice||[];plans=s.plans||[];phase=s.phase;message=s.message||message;}}catch{}}
+function firstMoves(){const map=new Map();for(const p of plans){if(p.length){const m=p[0];map.set(JSON.stringify([m.from,m.to,m.die]),m);}}return [...map.values()];}
+function sameSource(a,b){return a===b.from;}
+function possibleForSource(source){return firstMoves().filter(m=>sameSource(source,m));}
+function setMessage(text){message=text;$("message").textContent=text;}
+function render(){
+  $("turn").textContent=phase==="opening"?"رمي نرد البداية":phase==="over"?"انتهت المباراة":phase==="roll"?"دور "+players[state.turn]+" — ارمِ النرد":"دور "+players[state.turn]+" — اختر حركة";
+  $("substatus").textContent=phase==="over"?"مباراة محلية": "عدد النقلات المتبقية: "+(plans[0]?.length||0)+" · نقاط الحركة المتبقية";
+  $("dice").innerHTML=(dice.length?dice.slice(0,2):[0,0]).map(d=>'<span class="die">'+(d||"–")+'</span>').join("");
+  $("off0").textContent="الأحمر خارج: "+state.off[0];$("off1").textContent="العاجي خارج: "+state.off[1];
+  $("bar0").textContent="الأحمر على الحاجز: "+state.bar[0];$("bar1").textContent="العاجي على الحاجز: "+state.bar[1];
+  $("bar0").classList.toggle("active",selected===null&&state.turn===0);$("bar1").classList.toggle("active",selected===null&&state.turn===1);
+  $("bar0").disabled=phase!=="playing"||state.turn!==0||state.bar[0]===0;$("bar1").disabled=phase!=="playing"||state.turn!==1||state.bar[1]===0;
+  $("roll").disabled=!(phase==="opening"||phase==="roll");$("pass").hidden=phase!=="playing"||firstMoves().length>0;$("new").disabled=false;
+  const board=$("board");board.innerHTML="";
+  const order=[...Array(12)].map((_,i)=>23-i).concat([...Array(12)].map((_,i)=>i));
+  const moves=firstMoves();
+  for(const point of order){
+    const button=document.createElement("button");button.type="button";button.className="point";button.dataset.point=point;
+    const sourceMoves=possibleForSource(point);const isDest=selected!==undefined&&possibleForSource(selected).some(m=>m.to===point);
+    if(sourceMoves.length&&phase==="playing")button.classList.add("source");
+    if(isDest)button.classList.add("dest");if(selected===point)button.classList.add("selected");
+    const number=document.createElement("span");number.className="number";number.textContent=String(point+1);button.append(number);
+    const count=Math.abs(state.board[point]);if(count){const stack=document.createElement("span");stack.className="stack";const shown=Math.min(count,5);for(let i=0;i<shown;i++){const checker=document.createElement("i");checker.className="checker "+(state.board[point]>0?"dark":"light");stack.append(checker);}const label=document.createElement("span");label.className="count";label.textContent=count;stack.append(label);button.append(stack);}
+    button.addEventListener("click",()=>pointClick(point));board.append(button);
+  }
+  save();
+}
+function beginTurnRoll(){
+  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+  if(phase==="opening"){
+    if(a===b){dice=[];setMessage("تعادل في رمية البداية؛ أعد الرمي.");render();return;}
+    state.turn=a>b?0:1;dice=[a,b];plans=legalTurnSequences(state,state.turn,dice);phase="playing";
+    setMessage(players[state.turn]+" يبدأ الجولة بنتيجة "+a+" و"+b+".");if(!plans.length)setMessage("لا توجد حركة قانونية؛ مرّر الدور.");render();return;
+  }
+  dice=a===b?[a,a,a,a]:[a,b];plans=legalTurnSequences(state,state.turn,dice);selected=undefined;phase="playing";
+  setMessage("نتيجة النرد: "+a+" و"+b+". اختر حجراً ثم نقطة الوصول المضيئة.");
+  if(!plans.length)setMessage("لا توجد حركة قانونية بهذا النرد؛ مرّر الدور.");
+  render();
+}
+function pointClick(point){
+  if(phase!=="playing")return;
+  if(selected!==undefined){
+    const matches=possibleForSource(selected).filter(m=>m.to===point);
+    if(matches.length){perform(matches[0]);return;}
+  }
+  if(possibleForSource(point).length){selected=point;setMessage("تم اختيار النقطة "+(point+1)+". اختر نقطة الوصول المضيئة.");}
+  else {selected=undefined;setMessage("اختر حجراً متاحاً للحركة، أو أدخل حجراً من الحاجز أولاً.");}
+  render();
+}
+function selectBar(player){
+  if(phase!=="playing"||player!==state.turn||state.bar[player]===0)return;
+  if(possibleForSource(null).length){selected=null;setMessage("تم اختيار الحاجز. اختر نقطة الدخول المضيئة.");render();}
+}
+function perform(move){
+  const key=JSON.stringify([move.from,move.to,move.die]);
+  const matching=plans.filter(p=>p.length&&JSON.stringify([p[0].from,p[0].to,p[0].die])===key);
+  if(!matching.length)return;
+  state=applyMove(state,state.turn,move);plans=matching.map(p=>p.slice(1));selected=undefined;
+  if(hasWon(state,state.turn)){phase="over";setMessage("مبروك! "+players[state.turn]+" أخرج أحجاره الخمسة عشر وفاز بالمباراة.");}
+  else if(!plans.length||!plans.some(p=>p.length)){nextTurn();}
+  else setMessage(move.to==="off"?"أخرجت حجراً بنجاح. أكمل النقلات المتاحة.": "حركة صحيحة. أكمل النقلات المتاحة.");
+  render();
+}
+function nextTurn(){const winner=state.turn;state.turn=1-winner;dice=[];plans=[];selected=undefined;phase="roll";setMessage("انتهى دور "+players[winner]+". الدور الآن على "+players[state.turn]+".");}
+function newGame(){state=createInitialState();dice=[];plans=[];selected=undefined;phase="opening";setMessage("لعبة جديدة. ارمِ نرد البداية لتحديد اللاعب الأول.");render();}
+$("roll").addEventListener("click",beginTurnRoll);$("new").addEventListener("click",newGame);$("pass").addEventListener("click",()=>{if(phase==="playing"&&!firstMoves().length){nextTurn();render();}});
+$("bar0").addEventListener("click",()=>selectBar(0));$("bar1").addEventListener("click",()=>selectBar(1));
+restore();render();
+if(phase==="playing")setMessage(message);
+window.NOKHBA_TAWLA_TESTS={createInitialState,legalTurnSequences,applyMove,hasWon,pipCount};
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>

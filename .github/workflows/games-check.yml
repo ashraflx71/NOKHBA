@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/nokhba-games-portal
+      - feature/nokhba-egyptian-tawla-roadmap
       - main
     paths:
       - "index.html"
@@ -48,10 +49,18 @@ jobs:
           const challengeSW = await read('games/nokhba-challenge/sw.js');
           const memorySW = await read('games/nokhba-memory/sw.js');
           const rootSW = await read('service-worker.js');
+          const billiards = await read('games/nokhba-billiards/index.html');
+          const billiardsManifest = JSON.parse(await read('games/nokhba-billiards/manifest.json'));
+          const billiardsSW = await read('games/nokhba-billiards/sw.js');
+          const tennis = await read('games/nokhba-tennis/index.html');
+          const tennisManifest = JSON.parse(await read('games/nokhba-tennis/manifest.json'));
+          const tennisSW = await read('games/nokhba-tennis/sw.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
           assert.match(portal, /href=["']\.\/nokhba-memory\/["']/, 'portal must link to Memory');
+          assert.match(portal, /href=["']\.\/nokhba-billiards\/["']/, 'portal must link to Billiards');
+          assert.match(portal, /href=["']\.\/nokhba-tennis\/["']/, 'portal must link to Tennis');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -61,11 +70,20 @@ jobs:
           assert.equal(memoryManifest.display, 'standalone');
           assert.equal(memoryManifest.lang, 'ar');
           assert.equal(memoryManifest.start_url, './');
+          assert.equal(billiardsManifest.display, 'standalone');
+          assert.equal(billiardsManifest.lang, 'ar');
+          assert.equal(billiardsManifest.start_url, './');
+          assert.equal(tennisManifest.display, 'standalone');
+          assert.equal(tennisManifest.lang, 'ar');
+          assert.equal(tennisManifest.dir, 'rtl');
+          assert.equal(tennisManifest.start_url, './');
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -83,6 +101,43 @@ jobs:
           assert.doesNotThrow(() => new Function(memoryScript[1]), 'memory JavaScript syntax');
           assert.match(memory, /nokhbaMemoryBest_/, 'memory best score must persist locally');
           assert.match(memory, /serviceWorker\.register\("\.\/sw\.js"\)/, 'memory must register its service worker');
+
+
+          const billiardsScript = billiards.split('<script>')[1]?.split('</script>')[0];
+          assert.ok(billiardsScript, 'billiards script must exist');
+          assert.doesNotThrow(() => new Function(billiardsScript), 'billiards JavaScript syntax');
+          assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
+          assert.match(billiardsSW, /nokhba-billiards-/, 'billiards cache must be isolated');
+          assert.match(billiards, /pointerdown/, 'billiards must support touch and pointer input');
+
+          const tennisScript = tennis.split('<script>')[1]?.split('</script>')[0];
+          assert.ok(tennisScript, 'tennis script must exist');
+          assert.doesNotThrow(() => new Function(tennisScript), 'tennis JavaScript syntax');
+          assert.match(tennis, /NOKHBA_TENNIS_TESTS/, 'tennis test hook must exist');
+          assert.match(tennis, /mode===\"ai\"/, 'tennis must implement computer opponent mode');
+          assert.match(tennis, /gameWon\(a,b\)/, 'tennis must check game scoring');
+          assert.match(tennis, /setWon\(a,b\)/, 'tennis must check set scoring');
+          assert.match(tennis, /نتائج المجموعات:/, 'tennis must display completed set history');
+          assert.ok(tennis.includes('points[winner]>points[1-winner]'), 'tennis must announce advantage for repeated deuce states');
+          const scoringFns = ['pointText', 'gameWon', 'setWon'].map(name => {
+            const start = tennis.indexOf('function ' + name + '(');
+            const end = tennis.indexOf('\n}', start) + 2;
+            assert.ok(start >= 0 && end > 1, 'tennis scoring helper ' + name + ' must exist');
+            return tennis.slice(start, end);
+          });
+          const scoring = new Function(scoringFns.join('\n') + '\nreturn {pointText,gameWon,setWon};')();
+          assert.equal(scoring.pointText(3, 3), '40', 'deuce display');
+          assert.equal(scoring.pointText(4, 3), 'أفضلية', 'advantage display');
+          assert.equal(scoring.pointText(5, 4), 'أفضلية', 'repeated advantage display');
+          assert.equal(scoring.pointText(4, 5), '40', 'opponent advantage display');
+          assert.equal(scoring.gameWon(4, 3), false, 'game requires two-point lead');
+          assert.equal(scoring.gameWon(4, 2), true, 'game wins with two-point lead');
+          assert.equal(scoring.gameWon(5, 4), false, 'deuce can continue');
+          assert.equal(scoring.gameWon(6, 4), true, 'game wins after repeated deuce');
+          assert.equal(scoring.setWon(6, 5), false, 'set requires two-game lead');
+          assert.equal(scoring.setWon(7, 5), true, 'set wins with two-game lead');
+          assert.match(tennis, /pointerdown/, 'tennis must support touch and pointer input');
+          assert.match(tennisSW, /nokhba-tennis-/, 'tennis cache must be isolated');
 
           for (const path of ['icon-192.png', 'icon-512.png']) {
             const { access } = await import('node:fs/promises');

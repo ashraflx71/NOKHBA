@@ -1,0 +1,43 @@
+name: NOKHBA Tawla Checks
+on:
+  push:
+    branches: [feature/nokhba-tawla-pwa, main]
+    paths: ["games/nokhba-tawla/**", ".github/workflows/tawla-check.yml"]
+  pull_request:
+    paths: ["games/nokhba-tawla/**", ".github/workflows/tawla-check.yml"]
+permissions:
+  contents: read
+jobs:
+  tawla-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate standalone PWA files and game engine
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const html = await readFile('games/nokhba-tawla/index.html', 'utf8');
+          const manifest = JSON.parse(await readFile('games/nokhba-tawla/manifest.json', 'utf8'));
+          const sw = await readFile('games/nokhba-tawla/sw.js', 'utf8');
+          const engine = await readFile('games/nokhba-tawla/engine.js', 'utf8');
+          assert.equal(manifest.display, 'standalone');
+          assert.equal(manifest.lang, 'ar');
+          assert.equal(manifest.dir, 'rtl');
+          assert.equal(manifest.scope, './');
+          assert.match(html, /dir="rtl"/);
+          assert.match(html, /serviceWorker\.register\("\.\/sw\.js"\)/);
+          assert.match(html, /NOKHBA_TAWLA_TESTS/);
+          assert.match(sw, /nokhba-tawla-/);
+          assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/);
+          assert.match(sw, /request\.method !== "GET"/);
+          assert.doesNotThrow(() => new Function(sw));
+          assert.match(engine, /export function legalTurnSequences/);
+          assert.match(engine, /export function applyMove/);
+          console.log('Tawla PWA static checks passed.');
+          NODE
+      - name: Run rules and move-engine regression tests
+        run: node --test games/nokhba-tawla/engine.test.mjs

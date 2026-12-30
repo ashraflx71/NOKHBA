@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><meta name="description" content="NOKHBA BILLIARDS — لعبة بلياردو 8 كرات مجانية بالعربية.">
+<title>NOKHBA BILLIARDS | بلياردو نخبة</title><link rel="manifest" href="./manifest.json"><link rel="icon" href="../../icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#090909;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#393326}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#3a2e13 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.wrap{width:min(1040px,100%);margin:auto;padding:16px 13px 34px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff18;padding:4px 0 15px}.brand{color:var(--gold2);font-weight:950;letter-spacing:.06em}.back{color:var(--gold2);font-size:.88rem;text-decoration:none}
+header{text-align:center;padding:24px 6px 18px}h1{font-size:clamp(1.9rem,7vw,3.4rem);color:var(--gold2);margin:0}header p{color:var(--muted);margin:9px 0 0;line-height:1.7}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#191811,#101010);padding:12px;box-shadow:0 16px 48px #0008}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin:0 2px 11px}.score{display:flex;gap:9px;flex-wrap:wrap}.pill{background:#0b0b0b;border:1px solid #393326;border-radius:10px;padding:8px 11px;color:var(--muted);font-size:.84rem}.pill strong{color:var(--gold2);margin-inline-start:5px}
+button{font:inherit;cursor:pointer;border:1px solid #8f7337;border-radius:11px;padding:9px 14px;background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;font-weight:850}button:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}.secondary{background:#111;color:var(--gold2);border-color:#51462c}
+.table-wrap{width:100%;overflow:hidden;border-radius:13px;background:#10100c;touch-action:none}canvas{display:block;width:100%;height:auto;touch-action:none}
+.message{min-height:27px;text-align:center;color:var(--gold2);line-height:1.6;margin:11px 0 4px;font-weight:700}.help{color:var(--muted);font-size:.84rem;line-height:1.85;margin:14px 3px 2px}.help b{color:var(--gold2)}.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px}footer{text-align:center;color:#8f8878;font-size:.78rem;line-height:1.8;margin-top:19px}footer a{color:var(--gold2)}
+@media(max-width:500px){.wrap{padding:12px 8px 26px}.panel{padding:7px}.toolbar{margin:2px 2px 8px}.pill{font-size:.75rem;padding:7px 8px}button{padding:8px 11px;font-size:.86rem}.help{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body><main class="wrap">
+<nav class="top"><a class="brand" href="../">✦ NOKHBA GAMES</a><a class="back" href="../">العودة إلى الألعاب ←</a></nav>
+<header><h1>NOKHBA BILLIARDS</h1><p>بلياردو 8 كرات · صوّب واسحب وأطلق الكرة</p></header>
+<section class="panel" aria-label="لعبة البلياردو">
+<div class="toolbar"><div class="score"><span class="pill">الدور: <strong id="turn">اللاعب 1</strong></span><span class="pill">الكرات: <strong id="group">مفتوحة</strong></span></div><button id="reset" class="secondary" type="button">إعادة المباراة</button></div>
+<div class="table-wrap"><canvas id="table" width="1000" height="560" role="img" aria-label="طاولة بلياردو خضراء بها كرات ملونة. اسحب من الكرة البيضاء للخلف ثم اتركها للتصويب."></canvas></div>
+<p class="message" id="message" role="status" aria-live="polite">اسحب من الكرة البيضاء للخلف ثم اترك إصبعك لتسديد الكرة.</p>
+<div class="actions"><button id="newRack" type="button">لعبة جديدة</button><button id="sound" class="secondary" type="button" aria-pressed="false">الصوت: مغلق</button></div>
+<p class="help"><b>طريقة اللعب:</b> اسحب من الكرة البيضاء عكس اتجاه التصويب ثم اتركها. أول كرة تدخل الجيب تحدد مجموعتك: السادة أو المخططة. أدخل مجموعتك كاملة ثم الكرة السوداء رقم 8 للفوز. إدخال الكرة البيضاء يُعد خطأ ويمنح الخصم الدور. اللعبة محلية للاعبين على الجهاز نفسه، دون رهانات أو مشتريات.</p>
+</section>
+<footer>© NOKHBA BILLIARDS · لعبة مجانية<br><a href="../../">موقع نخبة الرئيسي</a></footer>
+</main>
+<script>
+(() => {
+"use strict";
+const canvas=document.getElementById("table"),ctx=canvas.getContext("2d"),W=1000,H=560;
+const felt={x:65,y:65,w:870,h:430},R=13.5,POCKET_R=29,FRICTION=.991,STOP=.045;
+const pockets=[[65,65],[500,54],[935,65],[65,495],[500,506],[935,495]];
+let balls=[],player=0,groups=[null,null],drag=null,moving=false,gameOver=false,turnPocketed=false,foul=false,sound=false,audio=null;
+const $=id=>document.getElementById(id);
+function ball(id,x,y,type){return {id,x,y,vx:0,vy:0,type,alive:true}}
+function rack(){
+ balls=[ball(0,280,280,"cue")];
+ const rows=[[1],[9,2],[3,8,10],[11,4,12,5],[6,13,7,14,15]];
+ let id=1;for(let row=0;row<5;row++)for(let col=0;col<rows[row].length;col++){
+  const n=rows[row][col],x=690+row*23.5,y=280+(col-(rows[row].length-1)/2)*27.2;
+  balls.push(ball(n,x,y,n===8?"eight":n<=7?"solid":"stripe"));
+ }
+ player=0;groups=[null,null];drag=null;moving=false;gameOver=false;turnPocketed=false;foul=false;
+ $("message").textContent="اسحب من الكرة البيضاء للخلف ثم اترك إصبعك لتسديد الكرة.";
+ updateLabels();draw();
+}
+function updateLabels(){
+ $("turn").textContent="اللاعب "+(player+1);
+ const g=groups[player];$("group").textContent=g===null?"مفتوحة":g==="solid"?"السادة":"المخططة";
+}
+function drawBall(b){
+ if(!b.alive)return;
+ ctx.save();ctx.beginPath();ctx.arc(b.x+2,b.y+3,R+1,0,Math.PI*2);ctx.fillStyle="#0008";ctx.fill();
+ ctx.beginPath();ctx.arc(b.x,b.y,R,0,Math.PI*2);
+ if(b.type==="cue"){ctx.fillStyle="#fff";ctx.fill()}
+ else if(b.type==="eight"){ctx.fillStyle="#090909";ctx.fill()}
+ else if(b.type==="stripe"){ctx.fillStyle="#f5f1e5";ctx.fill()}
+ else {const colors={1:"#e9c63e",2:"#2874c7",3:"#cf3832",4:"#7143a4",5:"#e58b2e",6:"#27834e",7:"#8f2827"};ctx.fillStyle=colors[b.id]||"#d9b85e";ctx.fill()}
+ ctx.fill();
+ if(b.type==="stripe"){ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,R,0,Math.PI*2);ctx.clip();ctx.fillStyle=({9:"#e9c63e",10:"#2874c7",11:"#cf3832",12:"#7143a4",13:"#e58b2e",14:"#27834e",15:"#8f2827"})[b.id];ctx.fillRect(b.x-R,b.y-7,R*2,14);ctx.restore()}
+ if(b.type!=="cue"){ctx.beginPath();ctx.arc(b.x,b.y,R*.49,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.fillStyle="#161616";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(b.id),b.x,b.y+.5)}
+ ctx.beginPath();ctx.arc(b.x-R*.32,b.y-R*.35,3,0,Math.PI*2);ctx.fillStyle="#ffffff88";ctx.fill();ctx.restore();
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#4b2b17";roundRect(15,15,970,530,35);ctx.fill();
+ ctx.fillStyle="#9a713a";roundRect(35,35,930,490,28);ctx.fill();
+ ctx.fillStyle="#125b3d";roundRect(felt.x,felt.y,felt.w,felt.h,17);ctx.fill();
+ ctx.strokeStyle="#62a47a";ctx.lineWidth=3;ctx.strokeRect(felt.x+12,felt.y+12,felt.w-24,felt.h-24);
+ pockets.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,POCKET_R,0,Math.PI*2);ctx.fillStyle="#080806";ctx.fill();ctx.beginPath();ctx.arc(x,y,POCKET_R-5,0,Math.PI*2);ctx.fillStyle="#020202";ctx.fill()});
+ ctx.strokeStyle="#ffffff22";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(280,75);ctx.lineTo(280,485);ctx.stroke();
+ balls.forEach(drawBall);
+ if(drag&&!moving&&!gameOver){const cue=balls[0],dx=cue.x-drag.x,dy=cue.y-drag.y,len=Math.hypot(dx,dy)||1,power=Math.min(1,len/150);
+ ctx.save();ctx.setLineDash([8,8]);ctx.strokeStyle="#f4dfaa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(cue.x+dx/len*270,cue.y+dy/len*270);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#f1d88d";ctx.font="bold 17px system-ui";ctx.textAlign="center";ctx.fillText("قوة "+Math.round(power*100)+"٪",500,32);ctx.restore()}
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function pointer(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height}}
+function pointerDown(e){if(moving||gameOver)return;const p=pointer(e),cue=balls[0];if(!cue.alive)return;if(Math.hypot(p.x-cue.x,p.y-cue.y)<R*2.5){drag=p;canvas.setPointerCapture(e.pointerId);draw()}}
+function pointerMove(e){if(!drag)return;drag=pointer(e);draw()}
+function pointerUp(e){if(!drag)return;const p=pointer(e),cue=balls[0];let dx=cue.x-p.x,dy=cue.y-p.y,len=Math.hypot(dx,dy);drag=null;if(len<5){draw();return}const power=Math.min(1,len/150);cue.vx=dx/len*(2+power*14);cue.vy=dy/len*(2+power*14);moving=true;turnPocketed=false;foul=false;tick();draw()}
+canvas.addEventListener("pointerdown",pointerDown);canvas.addEventListener("pointermove",pointerMove);canvas.addEventListener("pointerup",pointerUp);canvas.addEventListener("pointercancel",()=>{drag=null;draw()});
+function playTone(){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=180;g.gain.value=.025;o.start();o.stop(audio.currentTime+.055)}catch(_){}}
+function pocketBall(b){
+ b.alive=false;b.vx=b.vy=0;turnPocketed=true;playTone();
+ if(b.type==="cue"){foul=true;$("message").textContent="خطأ: دخلت الكرة البيضاء. الخصم يحصل على الكرة في يده."}
+ else if(b.type==="eight"){
+  const remaining=balls.filter(x=>x.alive&&x.type!=="cue"&&x.type!=="eight"&&groups[player]&&x.type===groups[player]).length;
+  endGame(remaining===0&&!foul?player:1-player,remaining===0&&!foul?"أدخلت الكرة السوداء بعد إنهاء مجموعتك.":"دخلت الكرة السوداء قبل أوانها؛ يفوز الخصم.");
+ }else if(groups[player]===null){
+  groups[player]=b.type==="solid"?"solid":"stripe";groups[1-player]=groups[player]==="solid"?"stripe":"solid";
+  $("message").textContent="تم تحديد المجموعات: اللاعب "+(player+1)+" "+(groups[player]==="solid"?"السادة":"المخططة")+".";
+ }else if(b.type===groups[player]){$("message").textContent="كرة صحيحة! لك تسديدة إضافية."}
+}
+function endGame(winner,msg){gameOver=true;moving=false;$("message").textContent=msg+" الفائز: اللاعب "+(winner+1)+" 🏆"}
+function physics(){
+ for(const b of balls){if(!b.alive)continue;b.x+=b.vx;b.y+=b.vy;b.vx*=FRICTION;b.vy*=FRICTION;if(Math.abs(b.vx)<STOP)b.vx=0;if(Math.abs(b.vy)<STOP)b.vy=0;
+  for(const [px,py] of pockets)if(Math.hypot(b.x-px,b.y-py)<POCKET_R){pocketBall(b);break}
+  if(!b.alive)continue;
+  const minX=felt.x+R,minY=felt.y+R,maxX=felt.x+felt.w-R,maxY=felt.y+felt.h-R;
+  if(b.x<minX){b.x=minX;b.vx=Math.abs(b.vx)*.88;playTone()}if(b.x>maxX){b.x=maxX;b.vx=-Math.abs(b.vx)*.88;playTone()}
+  if(b.y<minY){b.y=minY;b.vy=Math.abs(b.vy)*.88;playTone()}if(b.y>maxY){b.y=maxY;b.vy=-Math.abs(b.vy)*.88;playTone()}
+ }
+ for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+  const a=balls[i],b=balls[j];if(!a.alive||!b.alive)continue;let dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),min=R*2;if(dist===0){dx=.01;dist=.01}if(dist>=min)continue;
+  const nx=dx/dist,ny=dy/dist,overlap=min-dist;a.x-=nx*overlap/2;a.y-=ny*overlap/2;b.x+=nx*overlap/2;b.y+=ny*overlap/2;
+  const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel>0){a.vx-=rel*nx;a.vy-=rel*ny;b.vx+=rel*nx;b.vy+=rel*ny}playTone();
+ }
+}
+function tick(){
+ if(!moving)return;physics();draw();
+ if(balls.every(b=>!b.alive||Math.abs(b.vx)<STOP&&Math.abs(b.vy)<STOP)){
+  balls.forEach(b=>{b.vx=0;b.vy=0});moving=false;
+  if(!gameOver){if(foul){player=1-player;const cue=balls[0];cue.alive=true;cue.x=280;cue.y=280;cue.vx=cue.vy=0}
+   else if(!turnPocketed)player=1-player;
+   updateLabels();if(!$("message").textContent.startsWith("خطأ"))$("message").textContent=turnPocketed?"أحسنت! استمر في دورك.":"انتهى الدور. اللاعب التالي يبدأ.";
+  }
+  draw();return;
+ }
+ requestAnimationFrame(tick);
+}
+$("reset").addEventListener("click",rack);$("newRack").addEventListener("click",rack);
+$("sound").addEventListener("click",()=>{sound=!sound;$("sound").textContent="الصوت: "+(sound?"مفتوح":"مغلق");$("sound").setAttribute("aria-pressed",String(sound));if(sound)playTone()});
+if("serviceWorker"in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+rack();
+window.NOKHBA_BILLIARDS_TESTS={canvasSize:[W,H],balls:balls.length,pockets:pockets.length,friction:FRICTION,hasEightBall:balls.some(b=>b.type==="eight"),twoPlayers:true};
+})();
+</script></body></html>
