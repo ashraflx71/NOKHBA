@@ -1,0 +1,17 @@
+{
+  "name": "NOKHBA MEMORY",
+  "short_name": "NOKHBA Memory",
+  "description": "لعبة ذاكرة عربية مجانية من نخبة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    {"src":"../../icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"../../icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
