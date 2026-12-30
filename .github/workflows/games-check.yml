@@ -78,6 +78,14 @@ jobs:
           const chessSW = await read('games/nokhba-chess/sw.js');
           const chessEngine = await read('games/nokhba-chess/chess.js');
           const chessAI = await read('games/nokhba-chess/ai.js');
+          const blockPuzzle = await read('games/nokhba-block-puzzle/index.html');
+          const blockPuzzleManifest = JSON.parse(await read('games/nokhba-block-puzzle/manifest.json'));
+          const blockPuzzleSW = await read('games/nokhba-block-puzzle/sw.js');
+          const blockPuzzleEngine = await read('games/nokhba-block-puzzle/engine.js');
+          const colorSort = await read('games/nokhba-color-sort/index.html');
+          const colorSortManifest = JSON.parse(await read('games/nokhba-color-sort/manifest.json'));
+          const colorSortSW = await read('games/nokhba-color-sort/sw.js');
+          const colorSortEngine = await read('games/nokhba-color-sort/engine.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
@@ -221,6 +229,33 @@ jobs:
           assert.equal(chessRun.status, 0, chessRun.stdout + chessRun.stderr);
           const chessAIRun = spawnSync(process.execPath, ['--test', 'games/nokhba-chess/ai.test.mjs'], { encoding: 'utf8' });
           assert.equal(chessAIRun.status, 0, chessAIRun.stdout + chessAIRun.stderr);
+
+          assert.match(portal, /href="\\.\\/nokhba-block-puzzle\\//, 'portal must link to Block Puzzle');
+          assert.match(portal, /href="\\.\\/nokhba-color-sort\\//, 'portal must link to Color Sort');
+          for (const [label, manifest] of [['Block Puzzle', blockPuzzleManifest], ['Color Sort', colorSortManifest]]) {
+            assert.equal(manifest.display, 'standalone', label + ' must be installable standalone');
+            assert.equal(manifest.lang, 'ar', label + ' must declare Arabic');
+            assert.equal(manifest.dir, 'rtl', label + ' must declare RTL');
+            assert.equal(manifest.start_url, './', label + ' start URL');
+            assert.equal(manifest.scope, './', label + ' scope');
+          }
+          assert.match(blockPuzzle, /serviceWorker\\.register\\("\\\\.\\/sw\\.js"\\)/, 'Block Puzzle must register its own service worker');
+          assert.match(colorSort, /serviceWorker\\.register\\("\\\\.\\/sw\\.js"\\)/, 'Color Sort must register its own service worker');
+          assert.match(blockPuzzleEngine, /export function canPlace/);
+          assert.match(blockPuzzleEngine, /export function placeShape/);
+          assert.match(colorSortEngine, /export function canPour/);
+          assert.match(colorSortEngine, /export function makePuzzle/);
+          for (const [label, source] of [['Block Puzzle service worker', blockPuzzleSW], ['Color Sort service worker', colorSortSW]]) {
+            assert.doesNotThrow(() => new Function(source), label + ' syntax');
+            assert.match(source, /key\\.startsWith\\(CACHE_PREFIX\\)/, label + ' must only delete its own cache');
+            assert.match(source, /request\\.method !== "GET"/, label + ' must ignore non-GET requests');
+          }
+          assert.match(rootSW, /!key\\.startsWith\\("nokhba-block-puzzle-"\\)/, 'root service worker must preserve Block Puzzle cache');
+          assert.match(rootSW, /!key\\.startsWith\\("nokhba-color-sort-"\\)/, 'root service worker must preserve Color Sort cache');
+          const blockPuzzleRun = spawnSync(process.execPath, ['--test', 'games/nokhba-block-puzzle/engine.test.mjs'], { encoding: 'utf8' });
+          assert.equal(blockPuzzleRun.status, 0, blockPuzzleRun.stdout + blockPuzzleRun.stderr);
+          const colorSortRun = spawnSync(process.execPath, ['--test', 'games/nokhba-color-sort/engine.test.mjs'], { encoding: 'utf8' });
+          assert.equal(colorSortRun.status, 0, colorSortRun.stdout + colorSortRun.stderr);
 
           const tennisScript = tennis.split('<script>')[1]?.split('</script>')[0];
           assert.ok(tennisScript, 'tennis script must exist');
