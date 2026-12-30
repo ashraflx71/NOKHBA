@@ -182,7 +182,10 @@ jobs:
           assert.equal(eightBallWinner(0, ['solid', 'stripe'], rack, false), 1, '8-ball before clearing own group loses');
           assert.equal(eightBallWinner(0, ['solid', 'stripe'], [{ alive: true, type: 'eight' }], false), 0, '8-ball after clearing own group wins');
           assert.equal(eightBallWinner(0, ['solid', 'stripe'], [{ alive: true, type: 'eight' }], true), 1, 'scratch on 8-ball loses');
-          const shouldKeepBilliardsTurn = new Function('return (' + billiardsScript.match(/function shouldKeepTurn\\([\\s\\S]*?\\n\\}/)[0] + ')')();
+          const turnRuleStart = billiardsScript.indexOf('function shouldKeepTurn(');
+          const turnRuleEnd = billiardsScript.indexOf('}', turnRuleStart) + 1;
+          assert.ok(turnRuleStart >= 0 && turnRuleEnd > 0, 'billiards turn rule must exist');
+          const shouldKeepBilliardsTurn = new Function(billiardsScript.slice(turnRuleStart, turnRuleEnd) + '; return shouldKeepTurn;')();
           assert.equal(shouldKeepBilliardsTurn(true, false), true, 'potting own group keeps the turn');
           assert.equal(shouldKeepBilliardsTurn(false, false), false, 'potting only an opponent ball passes the turn');
           assert.equal(shouldKeepBilliardsTurn(true, true), false, 'a scratch passes the turn even after potting own ball');
