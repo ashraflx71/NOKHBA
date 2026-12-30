@@ -77,7 +77,7 @@ function pseudoMoves(state, from) {
   if (!piece || color !== state.turn) return [];
   const type=piece.toLowerCase(), r=Math.floor(from/8), f=from%8, moves=[];
   const add=(to,extra={})=>{if(to>=0&&to<64)moves.push({from,to,...extra});};
-  const canLand=to=>!board[to] || colorOf(board[to])===enemy(color);
+  const canLand=to=>!board[to] || (colorOf(board[to])===enemy(color) && board[to].toLowerCase()!=="k");
   if(type==="p"){
     const step=color==="w"?-1:1, start=color==="w"?6:1, last=color==="w"?0:7;
     const oneR=r+step;
@@ -92,7 +92,7 @@ function pseudoMoves(state, from) {
       const rr=r+step,ff=f+df;
       if(!inside(rr,ff))continue;
       const to=rr*8+ff;
-      if(board[to]&&colorOf(board[to])===enemy(color)){
+      if(board[to]&&colorOf(board[to])===enemy(color)&&board[to].toLowerCase()!=="k"){
         if(rr===last)for(const promotion of ["q","r","b","n"])add(to,{promotion});
         else add(to);
       } else if(to===state.enPassant) add(to,{enPassant:true});
