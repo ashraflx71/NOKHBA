@@ -44,6 +44,9 @@ jobs:
           const challengeManifest = JSON.parse(await read('games/nokhba-challenge/manifest.json'));
           const memory = await read('games/nokhba-memory/index.html');
           const memoryManifest = JSON.parse(await read('games/nokhba-memory/manifest.json'));
+          const backgammon = await read('games/nokhba-backgammon/index.html');
+          const backgammonManifest = JSON.parse(await read('games/nokhba-backgammon/manifest.json'));
+          const backgammonSW = await read('games/nokhba-backgammon/sw.js');
           const portalSW = await read('games/sw.js');
           const challengeSW = await read('games/nokhba-challenge/sw.js');
           const memorySW = await read('games/nokhba-memory/sw.js');
@@ -52,6 +55,7 @@ jobs:
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
           assert.match(portal, /href=["']\.\/nokhba-memory\/["']/, 'portal must link to Memory');
+          assert.match(portal, /href=["']\.\/nokhba-backgammon\/["']/, 'portal must link to Backgammon');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -61,11 +65,16 @@ jobs:
           assert.equal(memoryManifest.display, 'standalone');
           assert.equal(memoryManifest.lang, 'ar');
           assert.equal(memoryManifest.start_url, './');
+          assert.equal(backgammonManifest.display, 'standalone');
+          assert.equal(backgammonManifest.lang, 'ar');
+          assert.equal(backgammonManifest.start_url, './');
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-backgammon-"\)/, 'main service worker must preserve the backgammon cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['backgammon service worker', backgammonSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -83,6 +92,10 @@ jobs:
           assert.doesNotThrow(() => new Function(memoryScript[1]), 'memory JavaScript syntax');
           assert.match(memory, /nokhbaMemoryBest_/, 'memory best score must persist locally');
           assert.match(memory, /serviceWorker\.register\("\.\/sw\.js"\)/, 'memory must register its service worker');
+          const backgammonScript = backgammon.match(/<script>([\s\S]*?)<\/script>/i);
+          assert.ok(backgammonScript, 'backgammon script must exist');
+          assert.doesNotThrow(() => new Function(backgammonScript[1]), 'backgammon JavaScript syntax');
+          assert.match(backgammon, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/, 'backgammon must register its service worker');
 
           for (const path of ['icon-192.png', 'icon-512.png']) {
             const { access } = await import('node:fs/promises');
