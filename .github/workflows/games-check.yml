@@ -118,7 +118,7 @@ jobs:
           assert.match(tennis, /gameWon\(a,b\)/, 'tennis must check game scoring');
           assert.match(tennis, /setWon\(a,b\)/, 'tennis must check set scoring');
           assert.match(tennis, /نتائج المجموعات:/, 'tennis must display completed set history');
-          assert.match(tennis, /points\\[winner\\]>points\\[1-winner\\]/, 'tennis must announce advantage for repeated deuce states');
+          assert.ok(tennis.includes('points[winner]>points[1-winner]'), 'tennis must announce advantage for repeated deuce states');
           const scoringFns = ['pointText', 'gameWon', 'setWon'].map(name => {
             const start = tennis.indexOf('function ' + name + '(');
             const end = tennis.indexOf('\n}', start) + 2;
