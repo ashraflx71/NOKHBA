@@ -37,6 +37,12 @@ test("en-passant capture removes the bypassed pawn",()=>{
   assert.equal(state.board[parseSquare("d6")],"P");
 });
 
+test("legal move generation never permits capturing the opposing king",()=>{
+  const state={board:Array(64).fill(null),turn:"w",castling:"",enPassant:-1,halfmove:0,fullmove:1};
+  state.board[parseSquare("a1")]="K";state.board[parseSquare("e1")]="R";state.board[parseSquare("e8")]="k";
+  assert.ok(!getLegalMoves(state,parseSquare("e1")).some(move=>move.to===parseSquare("e8")));
+});
+
 test("promotion offers four choices and applies the selected piece",()=>{
   const state={board:Array(64).fill(null),turn:"w",castling:"",enPassant:-1,halfmove:0,fullmove:1};
   state.board[parseSquare("a1")]="K";state.board[parseSquare("h8")]="k";state.board[parseSquare("b7")]="P";
