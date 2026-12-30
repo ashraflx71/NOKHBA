@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="NOKHBA GAMES — بوابة ألعاب نخبة. ألعاب ذهنية وترفيهية عربية بتجربة بسيطة ومستقلة.">
+  <meta name="application-name" content="NOKHBA GAMES">
+  <title>NOKHBA GAMES | بوابة ألعاب نخبة</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="../icon-192.png">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#151515;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#393326}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#3a2e13 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;padding:22px 17px 44px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:5px 0 20px;border-bottom:1px solid #ffffff12}.brand{font-weight:950;letter-spacing:.08em;color:var(--gold2);font-size:1.12rem}.top-note{font-size:.78rem;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:99px}
+    .hero{text-align:center;padding:clamp(44px,9vw,86px) 8px 42px}.symbol{width:66px;height:66px;margin:0 auto 19px;border:1px solid #8f7337;border-radius:21px;display:grid;place-items:center;color:var(--gold2);font-size:2rem;background:linear-gradient(145deg,#211d13,#0e0e0e);box-shadow:0 12px 40px #d7b45a16}
+    h1{font-size:clamp(2.1rem,8vw,4.2rem);line-height:1.12;letter-spacing:.025em;color:var(--gold2);margin:0}.hero p{max-width:620px;margin:17px auto 0;color:var(--muted);line-height:1.9;font-size:clamp(.96rem,3vw,1.1rem)}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:14px 0 17px}.section-head h2{font-size:1.35rem;margin:0;color:var(--gold2)}.section-head p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.game{position:relative;overflow:hidden;min-height:205px;padding:21px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#1b1a16,#101010);display:flex;flex-direction:column;align-items:flex-start;transition:transform .16s,border-color .16s,box-shadow .16s}.game:focus-visible,.install:focus-visible{outline:3px solid var(--gold2);outline-offset:4px}.game.available:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 15px 38px #0008}.game:before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:#d7b45a0b;left:-62px;top:-82px}.game-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#0b0b0b;border:1px solid #51462c;font-size:1.55rem;margin-bottom:15px}.game h3{margin:0;font-size:1.15rem;color:var(--gold2)}.game p{margin:7px 0 17px;color:var(--muted);line-height:1.65;font-size:.9rem}.game-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto}.status{font-size:.73rem;border:1px solid #51462c;color:var(--gold2);padding:5px 9px;border-radius:99px}.status.soon{color:#aaa18e;border-color:#46413a}.play{font-size:.85rem;font-weight:800;color:var(--gold2)}.game.soon{opacity:.78}
+    .note{margin-top:22px;padding:15px 17px;border:1px solid #393326;border-radius:15px;color:var(--muted);font-size:.86rem;line-height:1.8;background:#111}.install-row{display:flex;justify-content:center;margin-top:24px}.install{display:none;border:1px solid #8f7337;border-radius:13px;background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;font:inherit;font-weight:900;padding:12px 22px;cursor:pointer}
+    footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:30px;line-height:1.8}footer a{color:var(--gold2);text-decoration:underline;text-underline-offset:3px}
+    @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.game{min-height:225px}}@media(max-width:420px){.wrap{padding-inline:13px}.grid{gap:10px}.game{padding:16px;min-height:215px}.game h3{font-size:1rem}.game p{font-size:.83rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><a class="brand" href="./" aria-label="بوابة ألعاب نخبة">✦ NOKHBA</a><span class="top-note">بوابة الألعاب الرسمية</span></div>
+    <header class="hero">
+      <div class="symbol" aria-hidden="true">✦</div>
+      <h1>NOKHBA GAMES</h1>
+      <p>مرحبًا بك في عالم ألعاب نخبة. تحدَّ ذكاءك، اختبر مهاراتك، واستمتع بتجارب بسيطة تعمل باستقلالية على هاتفك.</p>
+    </header>
+    <section aria-labelledby="games-title">
+      <div class="section-head"><div><h2 id="games-title">اختر لعبتك</h2><p>تبدأ رحلتنا بلعبة واحدة، والمزيد قادم بعد التطوير والاختبار.</p></div></div>
+      <div class="grid">
+        <a class="game available" href="./nokhba-challenge/" aria-label="افتح لعبة تحدي نخبة">
+          <span class="game-icon" aria-hidden="true">🧠</span><h3>NOKHBA CHALLENGE</h3>
+          <p>تحديات الذكاء والحساب والأنماط والمنطق. عشر محطات في كل جولة.</p>
+          <span class="game-foot"><span class="status">متاحة للتجربة</span><span class="play">ابدأ اللعب ←</span></span>
+        </a>
+        <article class="game soon" aria-label="NOKHBA MEMORY قيد التطوير">
+          <span class="game-icon" aria-hidden="true">🧩</span><h3>NOKHBA MEMORY</h3>
+          <p>اختبر قوة الذاكرة وسرعة الملاحظة في تحديات متدرجة.</p>
+          <span class="game-foot"><span class="status soon">قريبًا</span></span>
+        </article>
+        <article class="game soon" aria-label="NOKHBA CHESS قيد التخطيط">
+          <span class="game-icon" aria-hidden="true">♟️</span><h3>NOKHBA CHESS</h3>
+          <p>تجربة شطرنج هادئة لعشاق التفكير والتخطيط.</p>
+          <span class="game-foot"><span class="status soon">ضمن الخطة</span></span>
+        </article>
+        <article class="game soon" aria-label="NOKHBA ARCADE قيد التخطيط">
+          <span class="game-icon" aria-hidden="true">🎮</span><h3>NOKHBA ARCADE</h3>
+          <p>ألعاب مهارة وتركيز خفيفة تناسب أوقات الاستراحة.</p>
+          <span class="game-foot"><span class="status soon">ضمن الخطة</span></span>
+        </article>
+      </div>
+    </section>
+    <div class="note">كل لعبة مكتملة ستُجهّز كتطبيق ويب تقدمي مستقل (PWA) برابط وملفات تثبيت وتشغيل خاصة بها. التثبيت والعمل دون اتصال يعتمدان على دعم المتصفح والتحميل الأول عبر اتصال آمن HTTPS.</div>
+    <div class="install-row"><button class="install" id="install" type="button">ثبّت بوابة ألعاب نخبة</button></div>
+    <footer>© NOKHBA GAMES · جزء من منظومة نخبة<br><a href="../">العودة إلى موقع نخبة الرئيسي</a></footer>
+  </main>
+<script>
+(() => {
+  "use strict";
+  let installPrompt = null;
+  const installButton = document.getElementById("install");
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.style.display = "inline-block";
+  });
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.style.display = "none";
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
