@@ -1,6 +1,8 @@
 const CORE_IMAGE_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/image";
 const MAX_BODY_BYTES = 4 * 1024;
 const MAX_PROMPT_LENGTH = 1800;
+const MIN_APP_KEY_LENGTH = 32;
+const MAX_APP_KEY_LENGTH = 512;
 const MAX_GATEWAY_RESPONSE_BYTES = 12 * 1024 * 1024;
 
 function json(data, status = 200) {
@@ -100,7 +102,9 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
   }
 
-  if (typeof env.NOKHBA_APP_KEY !== "string" || env.NOKHBA_APP_KEY.length < 32) {
+  if (typeof env.NOKHBA_APP_KEY !== "string" ||
+      env.NOKHBA_APP_KEY.length < MIN_APP_KEY_LENGTH ||
+      env.NOKHBA_APP_KEY.length > MAX_APP_KEY_LENGTH) {
     return json({ error: "بوابة الصور المركزية غير مهيأة لهذا الموقع. يرجى المحاولة لاحقًا." }, 503);
   }
 
