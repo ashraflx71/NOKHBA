@@ -105,7 +105,8 @@ self.addEventListener("activate", event => {
             !key.startsWith("nokhba-puzzle-") &&
             !key.startsWith("nokhba-billiards-") &&
             !key.startsWith("nokhba-domino-") &&
-            !key.startsWith("nokhba-snakes-ladders-")
+            !key.startsWith("nokhba-snakes-ladders-") &&
+            !key.startsWith("nokhba-quiz-")
           )
           .map(key => caches.delete(key))
       );
