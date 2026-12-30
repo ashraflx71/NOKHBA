@@ -71,6 +71,8 @@ jobs:
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
 
           for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['billiards service worker', billiardsSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
@@ -92,7 +94,7 @@ jobs:
           assert.match(memory, /serviceWorker\.register\("\.\/sw\.js"\)/, 'memory must register its service worker');
 
 
-          const billiardsScript = billiards.match(/<script>([\\s\\S]*?)<\\/script>/i);
+          const billiardsScript = billiards.split('<script>')[1]?.split('</script>')[0];
           assert.ok(billiardsScript, 'billiards script must exist');
           assert.doesNotThrow(() => new Function(billiardsScript[1]), 'billiards JavaScript syntax');
           assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
