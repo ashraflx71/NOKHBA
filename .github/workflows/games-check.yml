@@ -153,6 +153,14 @@ jobs:
           assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
           assert.match(billiardsSW, /nokhba-billiards-/, 'billiards cache must be isolated');
           assert.match(billiards, /pointerdown/, 'billiards must support touch and pointer input');
+          const eightBallHelper = billiardsScript.match(/function eightBallWinner\([\s\S]*?\n\}/);
+          assert.ok(eightBallHelper, '8-ball winner rule must exist');
+          const eightBallWinner = new Function(eightBallHelper[0] + '\nreturn eightBallWinner;')();
+          const rack = [{ alive: true, type: 'solid' }, { alive: true, type: 'stripe' }];
+          assert.equal(eightBallWinner(0, [null, null], rack, false), 1, '8-ball before group assignment loses');
+          assert.equal(eightBallWinner(0, ['solid', 'stripe'], rack, false), 1, '8-ball before clearing own group loses');
+          assert.equal(eightBallWinner(0, ['solid', 'stripe'], [{ alive: true, type: 'eight' }], false), 0, '8-ball after clearing own group wins');
+          assert.equal(eightBallWinner(0, ['solid', 'stripe'], [{ alive: true, type: 'eight' }], true), 1, 'scratch on 8-ball loses');
 
           const dominoScript = domino.match(/<script type="module">([\s\S]*?)<\/script>/i);
           assert.ok(dominoScript, 'domino module script must exist');
