@@ -2,7 +2,7 @@
   "id": "./",
   "name": "NOKHBA CHESS | شطرنج نخبة",
   "short_name": "NOKHBA CHESS",
-  "description": "لعبة شطرنج عربية محلية للاعبين على جهاز واحد",
+  "description": "شطرنج عربي للاعبين أو ضد الكمبيوتر بثلاثة مستويات",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
