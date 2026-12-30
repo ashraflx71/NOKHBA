@@ -63,6 +63,7 @@ jobs:
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
           assert.match(portal, /href=["']\.\/nokhba-memory\/["']/, 'portal must link to Memory');
+          assert.match(portal, /href=["']\.\/nokhba-puzzle\/["']/, 'portal must link to Puzzle');
           assert.match(portal, /href=["']\.\/nokhba-billiards\/["']/, 'portal must link to Billiards');
           assert.match(portal, /href=["']\.\/nokhba-tennis\/["']/, 'portal must link to Tennis');
           assert.equal(portalManifest.display, 'standalone');
@@ -89,6 +90,7 @@ jobs:
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
+          assert.match(rootSW, /!key\.startsWith\("nokhba-puzzle-"\)/, 'main service worker must preserve the puzzle cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
 
           for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW]]) {
@@ -111,7 +113,7 @@ jobs:
           assert.match(memory, /serviceWorker\.register\("\.\/sw\.js"\)/, 'memory must register its service worker');
 
 
-          const puzzleScript = puzzle.match(/<script type="module">([\\s\\S]*?)<\\/script>/i);
+          const puzzleScript = puzzle.match(/<script type="module">([\s\S]*?)<\/script>/i);
           assert.ok(puzzleScript, 'puzzle module script must exist');
           assert.doesNotThrow(() => new Function(puzzleScript[1].replace(/^import .*?;\\s*/m, '')), 'puzzle JavaScript syntax');
           assert.match(puzzle, /pointer|draggable|dragstart/, 'puzzle must support pointer or drag interaction');
@@ -119,7 +121,6 @@ jobs:
           assert.match(puzzleSW, /nokhba-puzzle-/, 'puzzle cache must be isolated');
           assert.match(puzzleEngine, /export function makePuzzle/, 'puzzle engine must expose puzzle generation');
           assert.match(puzzleEngine, /export function isSolved/, 'puzzle engine must expose completion detection');
-          const puzzleTests = await import('node:test');
           const { spawnSync } = await import('node:child_process');
           const puzzleRun = spawnSync(process.execPath, ['--test', 'games/nokhba-puzzle/puzzle.test.mjs'], { encoding: 'utf8' });
           assert.equal(puzzleRun.status, 0, puzzleRun.stdout + puzzleRun.stderr);
