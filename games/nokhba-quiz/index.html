@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="مسابقة نخبة العربية: أسئلة ثقافية وعلمية وعائلية وتحدٍ يومي.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="../../icon-192.png">
+<title>NOKHBA QUIZ | مسابقة نخبة</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#171717;--gold:#d7b45a;--gold2:#f1d88d;--ink:#f7f4eb;--muted:#b8b1a0;--line:#49402b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#3a2e13 0,transparent 48%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+button,select{font:inherit}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.wrap{width:min(760px,100%);margin:auto;padding:18px 15px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #ffffff18;padding:5px 0 15px}.brand{font-weight:950;letter-spacing:.06em;color:var(--gold2)}.back{color:var(--muted);font-size:.86rem}
+.hero{text-align:center;padding:35px 8px 24px}.mark{font-size:2.2rem;color:var(--gold2)}h1{font-size:clamp(2rem,8vw,3.1rem);color:var(--gold2);margin:5px 0}.hero p{color:var(--muted);line-height:1.8;margin:8px auto;max-width:560px}
+.panel{background:linear-gradient(145deg,#1b1a16,#101010);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 14px 35px #0005}
+.field{display:grid;gap:7px;margin:13px 0;color:var(--muted);font-size:.9rem}select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0c0c0c;color:var(--ink)}
+.primary,.secondary,.answer{border:1px solid var(--line);border-radius:13px;padding:12px 15px;cursor:pointer;font-weight:800}.primary{width:100%;background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;border:0;margin-top:10px}.secondary{background:#111;color:var(--gold2)}.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.86rem}.stat strong{color:var(--gold2);font-variant-numeric:tabular-nums}
+.progress{height:7px;background:#333;border-radius:9px;overflow:hidden;margin:14px 0}.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.question{font-size:clamp(1.15rem,4vw,1.5rem);line-height:1.7;margin:20px 0}.answers{display:grid;gap:10px}.answer{text-align:right;background:#0e0e0e;color:var(--ink);line-height:1.5}.answer:hover:not(:disabled){border-color:var(--gold);background:#211d13}.answer:disabled{cursor:default;opacity:.9}.answer.good{border-color:#4d9b70;background:#102319}.answer.bad{border-color:#b45c52;background:#2b1513}.feedback{min-height:28px;color:var(--gold2);font-weight:700;margin:13px 0}.hidden{display:none!important}.result{text-align:center}.result-score{font-size:3rem;color:var(--gold2);font-weight:950}.review{border-top:1px solid #ffffff18;padding:12px 0;text-align:right;line-height:1.7}.review small{color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions>*{flex:1}
+footer{text-align:center;color:#8f8878;font-size:.78rem;line-height:1.8;margin-top:24px}footer a{color:var(--gold2)}
+@media(max-width:420px){.panel{padding:16px}.wrap{padding-inline:12px}.top{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><a class="brand" href="../">✦ NOKHBA GAMES</a><a class="back" href="../">العودة إلى الألعاب ←</a></header>
+<section class="hero"><div class="mark" aria-hidden="true">✦</div><h1>NOKHBA QUIZ</h1><p>اختبر معلوماتك، اجمع النقاط، وحافظ على سلسلة الإجابات الصحيحة في مسابقة عربية ممتعة للجميع.</p></section>
+<section id="setup" class="panel">
+<div class="field"><label for="category">اختر المجال</label><select id="category"><option value="all">كل المجالات</option><option value="science">العلوم والطبيعة</option><option value="geography">الجغرافيا</option><option value="history">التاريخ</option><option value="language">اللغة والثقافة</option><option value="sports">الرياضة</option></select></div>
+<div class="field"><label for="mode">نوع الجولة</label><select id="mode"><option value="classic">جولة عادية</option><option value="daily">تحدي اليوم</option></select></div>
+<p id="daily-note" class="stats">10 أسئلة · 20 ثانية لكل سؤال · أفضل نتيجة محفوظة على هذا الجهاز.</p>
+<button id="start" class="primary">ابدأ المسابقة</button>
+</section>
+<section id="play" class="panel hidden" aria-live="polite">
+<div class="stats"><span>السؤال <strong id="number">1/10</strong></span><span>النقاط <strong id="score">0</strong></span><span>الوقت <strong id="time">20</strong> ث</span><span>التتابع <strong id="streak">0</strong> ✦</span></div>
+<div class="progress"><span id="bar"></span></div>
+<h2 id="question" class="question"></h2>
+<div id="answers" class="answers"></div>
+<div id="feedback" class="feedback" role="status"></div>
+<button id="next" class="primary hidden">السؤال التالي</button>
+</section>
+<section id="result" class="panel result hidden" aria-live="polite">
+<h2>أحسنت! انتهت الجولة</h2><div id="final-score" class="result-score">0</div><p id="summary"></p><div id="review"></div>
+<div class="actions"><button id="again" class="primary">جولة جديدة</button><a class="secondary" href="../" style="text-align:center;text-decoration:none;padding-top:14px">بوابة الألعاب</a></div>
+</section>
+<footer>لا حسابات ولا بيانات شخصية. تُحفظ أفضل نتيجة على جهازك فقط.<br>© NOKHBA GAMES</footer>
+</main>
+<script type="module">
+import { dailySeed, gradeAnswer, selectQuestions } from "./quiz.js";
+const $ = id => document.getElementById(id);
+const bank = [
+{category:"science",question:"ما الكوكب المعروف بالكوكب الأحمر؟",options:["الزهرة","المريخ","زحل","عطارد"],answer:1,explain:"يظهر المريخ بلون مائل إلى الأحمر بسبب أكاسيد الحديد على سطحه."},
+{category:"science",question:"ما الغاز الذي تمتصه النباتات من الهواء في عملية البناء الضوئي؟",options:["الأكسجين","النيتروجين","ثاني أكسيد الكربون","الهيدروجين"],answer:2,explain:"تستخدم النباتات ثاني أكسيد الكربون والماء والطاقة الضوئية."},
+{category:"science",question:"كم عدد عظام جسم الإنسان البالغ تقريباً؟",options:["106","206","306","406"],answer:1,explain:"يتكون الهيكل العظمي للبالغ عادة من 206 عظمات."},
+{category:"science",question:"ما أكبر عضو في جسم الإنسان؟",options:["القلب","الكبد","الجلد","الرئة"],answer:2,explain:"الجلد هو أكبر أعضاء الجسم من حيث المساحة والوزن."},
+{category:"science",question:"ما وحدة قياس شدة التيار الكهربائي؟",options:["الفولت","الأمبير","الواط","الأوم"],answer:1,explain:"الأمبير هو وحدة قياس شدة التيار الكهربائي."},
+{category:"geography",question:"ما أكبر محيط على سطح الأرض؟",options:["الأطلسي","الهندي","المتجمد الشمالي","الهادئ"],answer:3,explain:"المحيط الهادئ هو الأكبر مساحة بين محيطات الأرض."},
+{category:"geography",question:"ما عاصمة اليابان؟",options:["كيوتو","طوكيو","أوساكا","ناغويا"],answer:1,explain:"طوكيو هي عاصمة اليابان."},
+{category:"geography",question:"في أي قارة تقع دولة البرازيل؟",options:["آسيا","أفريقيا","أمريكا الجنوبية","أوروبا"],answer:2,explain:"تقع البرازيل في شرق ووسط قارة أمريكا الجنوبية."},
+{category:"geography",question:"ما النهر الذي يمر بمدينة القاهرة؟",options:["الفرات","النيل","دجلة","الأردن"],answer:1,explain:"يمر نهر النيل بالقاهرة قبل أن يتفرع شمالاً في الدلتا."},
+{category:"geography",question:"ما أعلى جبل في العالم فوق مستوى سطح البحر؟",options:["كي 2","إيفرست","كليمنجارو","مون بلان"],answer:1,explain:"قمة إيفرست هي الأعلى فوق مستوى سطح البحر."},
+{category:"history",question:"في أي دولة تقع أهرامات الجيزة؟",options:["السودان","مصر","العراق","المغرب"],answer:1,explain:"تقع أهرامات الجيزة في مصر على الضفة الغربية لنهر النيل."},
+{category:"history",question:"ما الحضارة التي اشتهرت بالكتابة المسمارية؟",options:["السومرية","الرومانية","الإغريقية","الفينيقية"],answer:0,explain:"طوّر السومريون واحدة من أقدم نظم الكتابة المسمارية."},
+{category:"history",question:"ما المدينة التي كانت عاصمة الدولة العباسية في معظم عصرها؟",options:["دمشق","القاهرة","بغداد","قرطبة"],answer:2,explain:"أسس العباسيون بغداد واتخذوها عاصمة لدولتهم."},
+{category:"history",question:"من القائد الذي ارتبط اسمه بفتح القسطنطينية عام 1453؟",options:["صلاح الدين الأيوبي","محمد الفاتح","طارق بن زياد","هارون الرشيد"],answer:1,explain:"دخل السلطان العثماني محمد الثاني، المعروف بمحمد الفاتح، المدينة عام 1453."},
+{category:"language",question:"ما جمع كلمة (كتاب)؟",options:["كتابات","كتب","كتابون","مكتبات"],answer:1,explain:"جمع كتاب هو كُتُب."},
+{category:"language",question:"ما اللغة التي نزل بها القرآن الكريم؟",options:["العبرية","السريانية","العربية","الفارسية"],answer:2,explain:"نزل القرآن الكريم باللغة العربية."},
+{category:"language",question:"ما مرادف كلمة (شجاع)؟",options:["جبان","مقدام","متردد","هادئ"],answer:1,explain:"مقدام تعني جريئاً وشجاعاً."},
+{category:"sports",question:"كم لاعباً يشارك من كل فريق داخل ملعب كرة القدم؟",options:["9","10","11","12"],answer:2,explain:"يبدأ فريق كرة القدم المباراة بأحد عشر لاعباً."},
+{category:"sports",question:"ما الرياضة التي تستخدم فيها مضارب وريشة؟",options:["التنس","الريشة الطائرة","الاسكواش","تنس الطاولة"],answer:1,explain:"تُستخدم المضارب لضرب الريشة في رياضة الريشة الطائرة."},
+{category:"sports",question:"كم نقطة تُحتسب للفوز بالشوط في التنس التقليدي بعد حسمه؟",options:["15","30","40","لا توجد نقاط ثابتة"],answer:3,explain:"يُحسم الشوط بنظام 15 و30 و40 ثم نقطة الفوز، وليس بعدد ثابت من النقاط."}
+];
+let round=[],index=0,score=0,streak=0,seconds=20,timer=null,answered=false,history=[];
+function show(id){["setup","play","result"].forEach(name=>$(name).classList.toggle("hidden",name!==id));}
+function stopTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
+function begin(){
+ stopTimer();const mode=$("mode").value,category=$("category").value;
+ const seed=mode==="daily"?dailySeed():Math.floor(Math.random()*0xffffffff);
+ round=selectQuestions(bank,{count:10,category:mode==="daily"?"all":category,seed});
+ if(round.length<5){$("daily-note").textContent="لا توجد أسئلة كافية في هذا المجال حالياً؛ اختر مجالاً آخر.";return;}
+ index=0;score=0;streak=0;history=[];show("play");renderQuestion();
+}
+function renderQuestion(){
+ stopTimer();answered=false;seconds=20;const q=round[index];
+ $("number").textContent=(index+1)+"/"+round.length;$("score").textContent=score;$("streak").textContent=streak;$("time").textContent=seconds;
+ $("bar").style.width=(index/round.length*100)+"%";$("question").textContent=q.question;$("feedback").textContent="";$("next").classList.add("hidden");
+ $("answers").replaceChildren(...q.options.map((option,i)=>{const b=document.createElement("button");b.type="button";b.className="answer";b.textContent=option;b.addEventListener("click",()=>choose(i));return b;}));
+ timer=setInterval(()=>{seconds=Math.max(0,seconds-1);$("time").textContent=seconds;if(seconds===0)choose(-1);},1000);
+}
+function choose(choice){
+ if(answered)return;answered=true;stopTimer();const q=round[index],grade=gradeAnswer(q,choice,streak,seconds);score+=grade.points;streak=grade.nextStreak;
+ [...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add("good");else if(i===choice)b.classList.add("bad");});
+ $("score").textContent=score;$("streak").textContent=streak;
+ $("feedback").textContent=grade.correct?"إجابة صحيحة! +"+grade.points+" نقطة":"ليست صحيحة. الإجابة: "+q.options[q.answer];
+ history.push({question:q.question,chosen:choice<0?"لم تجب":q.options[choice],correct:q.options[q.answer],explain:q.explain,ok:grade.correct});
+ $("next").textContent=index===round.length-1?"عرض النتيجة":"السؤال التالي";$("next").classList.remove("hidden");
+}
+function finish(){
+ stopTimer();show("result");$("final-score").textContent=score+" نقطة";
+ const correct=history.filter(x=>x.ok).length;$("summary").textContent="إجابات صحيحة: "+correct+" من "+round.length+" · أفضل نتيجة سابقة: "+Math.max(score,Number(localStorage.getItem("nokhbaQuizBest")||0))+" نقطة";
+ const best=Math.max(score,Number(localStorage.getItem("nokhbaQuizBest")||0));localStorage.setItem("nokhbaQuizBest",String(best));
+ $("review").replaceChildren(...history.map((item,i)=>{const box=document.createElement("div");box.className="review";const h=document.createElement("strong");h.textContent=(i+1)+". "+item.question;const p=document.createElement("p");p.textContent="إجابتك: "+item.chosen+" · الصحيحة: "+item.correct;const small=document.createElement("small");small.textContent=item.explain;box.append(h,p,small);return box;}));
+}
+$("start").addEventListener("click",begin);$("again").addEventListener("click",()=>{show("setup");});$("next").addEventListener("click",()=>{if(index<round.length-1){index++;renderQuestion();}else finish();});
+$("mode").addEventListener("change",()=>{$("daily-note").textContent=$("mode").value==="daily"?"تحدي اليوم ثابت لجميع اللاعبين في اليوم نفسه · 10 أسئلة.":"10 أسئلة · 20 ثانية لكل سؤال · أفضل نتيجة محفوظة على هذا الجهاز.";});
+if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
