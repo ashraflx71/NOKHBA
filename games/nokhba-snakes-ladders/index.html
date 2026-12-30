@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><meta name="description" content="السلم والثعبان من نخبة — لعبة عائلية ممتعة لأربعة لاعبين أو ضد الكمبيوتر.">
+<link rel="manifest" href="./manifest.json"><title>NOKHBA SNAKES & LADDERS | السلم والثعبان</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#171717;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#49402d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#3a2e13,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:15px 12px 34px}.top{display:flex;justify-content:space-between;align-items:center}.brand,.back{color:var(--gold2);text-decoration:none;font-weight:850}.hero{text-align:center;padding:20px 4px 14px}.hero h1{margin:0;color:var(--gold2);font-size:clamp(1.7rem,6vw,2.8rem)}.hero p{color:var(--muted);margin:7px 0}.panel{background:#151515;border:1px solid var(--line);border-radius:17px;padding:12px;margin:11px 0}.controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px}.controls label{color:var(--muted)}select,button{font:inherit;border-radius:11px;border:1px solid #6d5a30;padding:9px 12px;background:#201d16;color:var(--text)}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;font-weight:900}.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;direction:ltr;max-width:620px;margin:auto;aspect-ratio:1;background:#292316;padding:5px;border:1px solid #806a38;border-radius:12px}.cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;border-radius:5px;background:linear-gradient(145deg,#f2e6c7,#cdbd94);color:#282114;font-size:clamp(.55rem,2.2vw,.85rem);font-weight:800;overflow:hidden}.cell:nth-child(4n){background:linear-gradient(145deg,#e5d29e,#bda66f)}.cell.ladder{background:linear-gradient(145deg,#d9edc5,#9bbd83)}.cell.snake{background:linear-gradient(145deg,#f0c4b9,#bd796b)}.cell small{position:absolute;top:2px;left:3px;font-size:.52em;opacity:.65}.tokens{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1px;padding:2px}.token{width:35%;max-width:17px;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0009}.p0{background:#d94e45}.p1{background:#397bd5}.p2{background:#35a86c}.p3{background:#e2ad36}.key{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;color:var(--muted);font-size:.8rem;margin-top:10px}.key span{display:flex;align-items:center;gap:5px}.dot{width:11px;height:11px;border-radius:50%;display:inline-block}.players{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.player{background:#101010;border:1px solid #393326;border-radius:11px;padding:8px;text-align:center;font-size:.78rem}.player.active{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.player strong{display:block;color:var(--gold2);font-size:1rem;margin-top:3px}.dice-area{text-align:center}.dice{font-size:3.1rem;line-height:1.2;min-height:60px;filter:drop-shadow(0 5px 8px #0008)}.status{text-align:center;color:var(--gold2);font-weight:750;min-height:28px;line-height:1.7}.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.note{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.8}footer{text-align:center;color:#8f8878;font-size:.75rem;margin-top:20px}@media(max-width:420px){.wrap{padding-inline:8px}.board{gap:2px;padding:3px}.players{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:9px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a class="brand" href="../">✦ NOKHBA GAMES</a><a class="back" href="../">العودة للبوابة ←</a></div>
+<header class="hero"><h1>🐍🪜 السُّلَّم والثُّعبان</h1><p>NOKHBA SNAKES & LADDERS · اصعد بحظك وتجنب الثعابين!</p></header>
+<section class="panel controls">
+<label for="count">عدد اللاعبين</label><select id="count"><option value="2">لاعبان</option><option value="3">3 لاعبين</option><option value="4">4 لاعبين</option></select>
+<label for="mode">طريقة اللعب</label><select id="mode"><option value="local">مع العائلة والأصدقاء</option><option value="computer">ضد الكمبيوتر</option></select>
+<button id="new" class="primary">لعبة جديدة</button>
+</section>
+<section class="panel"><div id="board" class="board" role="grid" aria-label="لوحة السلم والثعبان من 100 مربع"></div><div class="key"><span>🪜 السلالم ترفعك</span><span>🐍 الثعابين تعيدك للخلف</span><span><i class="dot p0"></i> أحمر</span><span><i class="dot p1"></i> أزرق</span><span><i class="dot p2"></i> أخضر</span><span><i class="dot p3"></i> ذهبي</span></div></section>
+<section class="panel"><div class="players" id="players"></div></section>
+<section class="panel dice-area"><div class="dice" id="dice" aria-live="polite">🎲</div><div class="status" id="status" role="status" aria-live="polite">ارمِ النرد لتبدأ المغامرة!</div><div class="actions"><button id="roll" class="primary">🎲 ارْمِ النرد</button><button id="again">إعادة اللعب</button></div></section>
+<section class="panel note">قواعد اللعب: ابدأ من الصفر، وارمِ النرد للوصول إلى المربع 100 بالعدد المطابق. السلم يصعد بك إلى الأعلى، والثعبان يعيدك إلى الأسفل. الفائز أول لاعب يصل إلى 100. اللعب محلي على الجهاز، ولا توجد رهانات أو مدفوعات.</section>
+<footer>© NOKHBA GAMES · لعبة عائلية مستقلة قابلة للتثبيت على الهاتف</footer>
+</main>
+<script type="module">
+import {createGame,rollTurn,JUMPS} from "./engine.js";
+const $=id=>document.getElementById(id), symbols=["🔴","🔵","🟢","🟡"];
+let game=createGame(2),mode="local",busy=false;
+function cellNumber(row,col){return row%2===0?row*10+col+1:row*10+(10-col);}
+function drawBoard(){
+ const board=$("board");board.replaceChildren();
+ for(let row=9;row>=0;row--)for(let col=0;col<10;col++){
+  const n=cellNumber(row,col),cell=document.createElement("div");cell.className="cell";
+  if(JUMPS[n])cell.classList.add(JUMPS[n]>n?"ladder":"snake");
+  cell.setAttribute("role","gridcell");cell.setAttribute("aria-label","المربع "+n+(JUMPS[n]?(JUMPS[n]>n?" سلم إلى ":" ثعبان إلى ")+JUMPS[n]:""));
+  const number=document.createElement("small");number.textContent=n;cell.append(number);
+  if(JUMPS[n]){const mark=document.createElement("span");mark.textContent=JUMPS[n]>n?"🪜":"🐍";mark.style.fontSize="clamp(.55rem,2vw,.9rem)";cell.append(mark);}
+  const tokens=document.createElement("div");tokens.className="tokens";
+  game.positions.forEach((pos,i)=>{if(pos===n){const token=document.createElement("i");token.className="token p"+i;token.title="اللاعب "+(i+1);tokens.append(token);}});
+  cell.append(tokens);board.append(cell);
+ }
+}
+function render(){
+ drawBoard();const players=$("players");players.replaceChildren();
+ game.positions.forEach((pos,i)=>{const p=document.createElement("div");p.className="player"+(game.current===i&&game.winner===null?" active":"");p.innerHTML="<span>"+(mode==="computer"&&i===1?"🤖 الكمبيوتر":"اللاعب "+(i+1))+"</span><strong>"+(pos||"البداية")+" / 100</strong>";players.append(p);});
+ $("status").textContent=game.message;$("roll").disabled=game.winner!==null||busy|| (mode==="computer"&&game.current===1);
+ $("roll").textContent=game.winner!==null?"انتهت اللعبة":mode==="computer"&&game.current===1?"دور الكمبيوتر…":"🎲 ارْمِ النرد";
+ try{localStorage.setItem("nokhbaSnakesLaddersSave",JSON.stringify({game,mode}));}catch{}
+}
+function doRoll(){if(game.winner!==null||busy)return;busy=true;$("roll").disabled=true;let count=0;const timer=setInterval(()=>{$("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];if(++count>=9){clearInterval(timer);const value=1+Math.floor(Math.random()*6);$("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][value-1];game=rollTurn(game,value);busy=false;render();if(game.winner===null&&mode==="computer"&&game.current===1){setTimeout(doRoll,850);}}},65);}
+function start(){const count=Number($("count").value);mode=$("mode").value;game=createGame(mode==="computer"?2:count);busy=false;$("dice").textContent="🎲";render();}
+$("roll").addEventListener("click",doRoll);$("new").addEventListener("click",start);$("again").addEventListener("click",start);
+$("count").addEventListener("change",()=>{if(mode==="local")start();});$("mode").addEventListener("change",start);
+try{const saved=JSON.parse(localStorage.getItem("nokhbaSnakesLaddersSave"));if(saved?.game?.positions?.length>=2&&saved.game.positions.length<=4&&saved.game.positions.every(n=>Number.isInteger(n)&&n>=0&&n<=100)&&Number.isInteger(saved.game.current)&&saved.game.current>=0&&saved.game.current<saved.game.positions.length&&(saved.game.winner===null||Number.isInteger(saved.game.winner))){game=saved.game;mode=saved.mode==="computer"?"computer":"local";$("mode").value=mode;$("count").value=String(game.positions.length);}}catch{}
+render();
+if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+window.NOKHBA_SNAKES_TESTS={createGame,rollTurn,JUMPS};
+</script></body></html>
