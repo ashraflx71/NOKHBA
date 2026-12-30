@@ -212,7 +212,7 @@ jobs:
           assert.match(chess, /serviceWorker\.register\("\.\/sw\.js"\)/);
           assert.match(chessEngine, /export function getLegalMoves/);
           assert.match(chess, /chooseComputerMove/);
-          assert.match(chessAI, /difficulty = \"easy\"/);
+          assert.match(chessAI, /const depths = \{ easy: 1, medium: 2, hard: 3 \}/);
           const chessRun = spawnSync(process.execPath, ['--test', 'games/nokhba-chess/chess.test.mjs'], { encoding: 'utf8' });
           assert.equal(chessRun.status, 0, chessRun.stdout + chessRun.stderr);
           const chessAIRun = spawnSync(process.execPath, ['--test', 'games/nokhba-chess/ai.test.mjs'], { encoding: 'utf8' });
