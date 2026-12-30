@@ -36,11 +36,12 @@ button{font:inherit;cursor:pointer}.action{border:1px solid #8f7337;border-radiu
  let game=initial();
  const own=(v,p)=>v*p>0,home=(i,p)=>p===1?i>=18:i<=5;
  function farther(b,p,i){return p===1?b.some((v,j)=>j>i&&own(v,p)):b.some((v,j)=>j<i&&own(v,p));}
+ function allHome(b,p){return p===1?!b.some((v,i)=>v>0&&i<18):!b.some((v,i)=>v<0&&i>5);}
  function moves(s,p,dice){
   const out=[],sources=s.bar[p===1?0:1]>0?[-1]:s.board.map((v,i)=>own(v,p)?i:-2).filter(i=>i>=0);
   for(const from of sources)for(const die of dice){
    const to=from===-1?(p===1?die-1:24-die):(p===1?from+die:from-die);
-   const bearing=from>=0&&home(from,p)&&(to>23||to<0);
+   const bearing=from>=0&&home(from,p)&&allHome(s.board,p)&&(to>23||to<0);
    if(from===-1){if(to<0||to>23||!home(to,p))continue;}
    else if(to<0||to>23){if(!bearing)continue;const exact=p===1?from+die===24:from-die===-1;if(!exact&&farther(s.board,p,from))continue;}
    if(to>=0&&to<24&&s.board[to]*p<=-2)continue;
@@ -70,12 +71,13 @@ button{font:inherit;cursor:pointer}.action{border:1px solid #8f7337;border-radiu
    for(let n=0;n<Math.min(5,Math.abs(v));n++){const c=document.createElement("i");c.className="checker "+(v>0?"light":"dark");stack.append(c);}btn.append(stack);
    if(Math.abs(v)>5){const c=document.createElement("span");c.className="point-count";c.textContent=Math.abs(v);btn.append(c);}
    btn.addEventListener("click",()=>clickPoint(i));board.append(btn);}
-  first.forEach(i=>point(i,false));const mid=document.createElement("div");mid.className="mid";mid.innerHTML='<span>منتصف اللوحة</span><span><button class="barbtn" id="barWhite">بار الأبيض: '+game.bar[0]+'</button> <button class="barbtn" id="barBlack">بار الأسود: '+game.bar[1]+'</button></span>';board.append(mid);
-  second.forEach(i=>point(i,true));$("barWhite").onclick=()=>selectBar(1);$("barBlack").onclick=()=>selectBar(-1);
+  first.forEach(i=>point(i,false));const mid=document.createElement("div");mid.className="mid";mid.innerHTML='<span>منتصف اللوحة</span><span><button class="barbtn" id="barWhite">بار الأبيض: '+game.bar[0]+'</button> <button class="barbtn" id="barBlack">بار الأسود: '+game.bar[1]+'</button> <button class="barbtn" id="offWhite">إخراج الأبيض: '+game.off[0]+'</button> <button class="barbtn" id="offBlack">إخراج الأسود: '+game.off[1]+'</button></span>';board.append(mid);
+  second.forEach(i=>point(i,true));$("barWhite").onclick=()=>selectBar(1);$("barBlack").onclick=()=>selectBar(-1);$("offWhite").onclick=()=>clickOff(1);$("offBlack").onclick=()=>clickOff(-1);
   $("whiteInfo").textContent="الأبيض: في اللوحة "+game.board.reduce((a,v)=>a+Math.max(0,v),0)+" · خارج "+game.off[0]+" · بار "+game.bar[0];
   $("blackInfo").textContent="الأسود: في اللوحة "+game.board.reduce((a,v)=>a+Math.max(0,-v),0)+" · خارج "+game.off[1]+" · بار "+game.bar[1];
  }
  function selectBar(p){if(!game.started||game.player!==p||!game.bar[p===1?0:1])return;game.selected=-1;render();}
+ function clickOff(p){if(!game.started||!game.dice.length||game.player!==p||game.selected===null)return;const target=p===1?24:-1;const opts=legal().filter(m=>m.from===game.selected&&m.to===target);if(opts.length)apply(opts[0]);}
  function clickPoint(i){if(!game.started||!game.dice.length||game.winner)return;const lm=legal();
   if(game.selected===null){if(own(game.board[i],game.player)&&lm.some(m=>m.from===i))game.selected=i;render();return;}
   const opts=lm.filter(m=>m.from===game.selected&&m.to===i);if(opts.length){apply(opts[0]);return;}
