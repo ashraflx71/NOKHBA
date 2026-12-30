@@ -182,6 +182,10 @@ jobs:
           assert.equal(eightBallWinner(0, ['solid', 'stripe'], rack, false), 1, '8-ball before clearing own group loses');
           assert.equal(eightBallWinner(0, ['solid', 'stripe'], [{ alive: true, type: 'eight' }], false), 0, '8-ball after clearing own group wins');
           assert.equal(eightBallWinner(0, ['solid', 'stripe'], [{ alive: true, type: 'eight' }], true), 1, 'scratch on 8-ball loses');
+          const shouldKeepBilliardsTurn = new Function('return (' + billiardsScript.match(/function shouldKeepTurn\\([\\s\\S]*?\\n\\}/)[0] + ')')();
+          assert.equal(shouldKeepBilliardsTurn(true, false), true, 'potting own group keeps the turn');
+          assert.equal(shouldKeepBilliardsTurn(false, false), false, 'potting only an opponent ball passes the turn');
+          assert.equal(shouldKeepBilliardsTurn(true, true), false, 'a scratch passes the turn even after potting own ball');
 
           const dominoScript = domino.match(/<script type="module">([\s\S]*?)<\/script>/i);
           assert.ok(dominoScript, 'domino module script must exist');
