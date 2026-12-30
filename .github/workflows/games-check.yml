@@ -42,23 +42,30 @@ jobs:
           const portalManifest = JSON.parse(await read('games/manifest.json'));
           const challenge = await read('games/nokhba-challenge/index.html');
           const challengeManifest = JSON.parse(await read('games/nokhba-challenge/manifest.json'));
+          const memory = await read('games/nokhba-memory/index.html');
+          const memoryManifest = JSON.parse(await read('games/nokhba-memory/manifest.json'));
           const portalSW = await read('games/sw.js');
           const challengeSW = await read('games/nokhba-challenge/sw.js');
+          const memorySW = await read('games/nokhba-memory/sw.js');
           const rootSW = await read('service-worker.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
+          assert.match(portal, /href=["']\.\/nokhba-memory\/["']/, 'portal must link to Memory');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
           assert.equal(challengeManifest.lang, 'ar');
           assert.equal(portalManifest.start_url, './');
           assert.equal(challengeManifest.start_url, './');
+          assert.equal(memoryManifest.display, 'standalone');
+          assert.equal(memoryManifest.lang, 'ar');
+          assert.equal(memoryManifest.start_url, './');
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -70,6 +77,12 @@ jobs:
           assert.match(challenge, /localStorage\.setItem\("nokhbaChallengeBest"/, 'best score must persist locally');
           assert.match(challenge, /beforeinstallprompt/, 'install prompt handling must exist');
           assert.match(challenge, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/, 'challenge must register its service worker');
+
+          const memoryScript = memory.match(/<script>([\s\S]*?)<\/script>/i);
+          assert.ok(memoryScript, 'memory game script must exist');
+          assert.doesNotThrow(() => new Function(memoryScript[1]), 'memory JavaScript syntax');
+          assert.match(memory, /nokhbaMemoryBest_/, 'memory best score must persist locally');
+          assert.match(memory, /serviceWorker\.register\("\.\/sw\.js"\)/, 'memory must register its service worker');
 
           for (const path of ['icon-192.png', 'icon-512.png']) {
             const { access } = await import('node:fs/promises');
