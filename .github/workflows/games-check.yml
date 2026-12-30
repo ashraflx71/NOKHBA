@@ -45,6 +45,10 @@ jobs:
           const challengeManifest = JSON.parse(await read('games/nokhba-challenge/manifest.json'));
           const memory = await read('games/nokhba-memory/index.html');
           const memoryManifest = JSON.parse(await read('games/nokhba-memory/manifest.json'));
+          const puzzle = await read('games/nokhba-puzzle/index.html');
+          const puzzleManifest = JSON.parse(await read('games/nokhba-puzzle/manifest.json'));
+          const puzzleSW = await read('games/nokhba-puzzle/sw.js');
+          const puzzleEngine = await read('games/nokhba-puzzle/puzzle.js');
           const portalSW = await read('games/sw.js');
           const challengeSW = await read('games/nokhba-challenge/sw.js');
           const memorySW = await read('games/nokhba-memory/sw.js');
@@ -70,6 +74,10 @@ jobs:
           assert.equal(memoryManifest.display, 'standalone');
           assert.equal(memoryManifest.lang, 'ar');
           assert.equal(memoryManifest.start_url, './');
+          assert.equal(puzzleManifest.display, 'standalone');
+          assert.equal(puzzleManifest.lang, 'ar');
+          assert.equal(puzzleManifest.dir, 'rtl');
+          assert.equal(puzzleManifest.start_url, './');
           assert.equal(billiardsManifest.display, 'standalone');
           assert.equal(billiardsManifest.lang, 'ar');
           assert.equal(billiardsManifest.start_url, './');
@@ -83,7 +91,7 @@ jobs:
           assert.match(rootSW, /!key\.startsWith\("nokhba-memory-"\)/, 'main service worker must preserve the memory cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-billiards-"\)/, 'main service worker must preserve the billiards cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -102,6 +110,19 @@ jobs:
           assert.match(memory, /nokhbaMemoryBest_/, 'memory best score must persist locally');
           assert.match(memory, /serviceWorker\.register\("\.\/sw\.js"\)/, 'memory must register its service worker');
 
+
+          const puzzleScript = puzzle.match(/<script type="module">([\\s\\S]*?)<\\/script>/i);
+          assert.ok(puzzleScript, 'puzzle module script must exist');
+          assert.doesNotThrow(() => new Function(puzzleScript[1].replace(/^import .*?;\\s*/m, '')), 'puzzle JavaScript syntax');
+          assert.match(puzzle, /pointer|draggable|dragstart/, 'puzzle must support pointer or drag interaction');
+          assert.match(puzzle, /nokhbaPuzzleBest_/, 'puzzle best score must persist locally');
+          assert.match(puzzleSW, /nokhba-puzzle-/, 'puzzle cache must be isolated');
+          assert.match(puzzleEngine, /export function makePuzzle/, 'puzzle engine must expose puzzle generation');
+          assert.match(puzzleEngine, /export function isSolved/, 'puzzle engine must expose completion detection');
+          const puzzleTests = await import('node:test');
+          const { spawnSync } = await import('node:child_process');
+          const puzzleRun = spawnSync(process.execPath, ['--test', 'games/nokhba-puzzle/puzzle.test.mjs'], { encoding: 'utf8' });
+          assert.equal(puzzleRun.status, 0, puzzleRun.stdout + puzzleRun.stderr);
 
           const billiardsScript = billiards.split('<script>')[1]?.split('</script>')[0];
           assert.ok(billiardsScript, 'billiards script must exist');
