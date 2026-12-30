@@ -110,7 +110,7 @@ jobs:
           }
           assert.ok(music.includes('AudioContext') && music.includes('webkitAudioContext'), 'Music Studio must synthesize sound locally');
           assert.ok(music.includes('recordBtn'), 'Music Studio must provide recording controls');
-          assert.ok(music.includes('pointerdown'), 'Music Studio must support touch input');
+          assert.ok(music.includes('addEventListener("click"'), 'Music Studio must support touch and keyboard activation through click');
           assert.ok(musicSW.includes('nokhba-music-studio-'), 'Music Studio cache must be isolated');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
