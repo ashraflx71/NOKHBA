@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "NOKHBA SNAKES & LADDERS | السلم والثعبان",
+  "short_name": "السلم والثعبان",
+  "description": "لعبة السلم والثعبان العربية من نخبة، لأربعة لاعبين أو ضد الكمبيوتر.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    {"src":"../../icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"../../icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
