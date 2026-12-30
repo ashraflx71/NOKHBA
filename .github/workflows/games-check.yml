@@ -170,6 +170,10 @@ jobs:
           assert.match(dominoEngine, /export function placeTile/, 'domino engine must expose tile placement');
           assert.match(snakesEngine, /export function rollTurn/, 'Snakes and Ladders engine must expose turn rules');
           assert.match(snakes, /NOKHBA_SNAKES_TESTS/, 'Snakes and Ladders test hook must exist');
+          assert.match(snakes, /session\+\+;if\(rollTimer!==null\)\{clearInterval\(rollTimer\)/, 'new game must cancel the previous dice animation');
+          assert.match(snakes, /activeSession!==session/, 'stale dice animation must not mutate a new game');
+          assert.match(snakes, /clearTimeout\(computerTimer\)/, 'new game must cancel a pending computer turn');
+          assert.match(snakes, /if\(activeSession===session\)doRoll\(\)/, 'computer timer must be scoped to the active game');
           const dominoRun = spawnSync(process.execPath, ['--test', 'games/nokhba-domino/engine.test.mjs'], { encoding: 'utf8' });
           assert.equal(dominoRun.status, 0, dominoRun.stdout + dominoRun.stderr);
           const snakesRun = spawnSync(process.execPath, ['--test', 'games/nokhba-snakes-ladders/engine.test.mjs'], { encoding: 'utf8' });
