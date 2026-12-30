@@ -86,6 +86,9 @@ jobs:
           const colorSortManifest = JSON.parse(await read('games/nokhba-color-sort/manifest.json'));
           const colorSortSW = await read('games/nokhba-color-sort/sw.js');
           const colorSortEngine = await read('games/nokhba-color-sort/engine.js');
+          const music = await read('games/nokhba-music-studio/index.html');
+          const musicManifest = JSON.parse(await read('games/nokhba-music-studio/manifest.json'));
+          const musicSW = await read('games/nokhba-music-studio/sw.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
@@ -97,6 +100,18 @@ jobs:
           assert.ok(portal.includes('href="./nokhba-snakes-ladders/"'), 'portal must link to Snakes and Ladders');
           assert.ok(portal.includes('href="./nokhba-quiz/"'), 'portal must link to NOKHBA Quiz');
           assert.ok(portal.includes('href="./nokhba-chess/"'), 'portal must link to NOKHBA Chess');
+          assert.ok(portal.includes('href="./nokhba-music-studio/"'), 'portal must link to NOKHBA Music Studio');
+          assert.equal(musicManifest.display, 'standalone');
+          assert.equal(musicManifest.lang, 'ar');
+          assert.equal(musicManifest.dir, 'rtl');
+          assert.equal(musicManifest.start_url, './');
+          for (const instrument of ['بيانو', 'جيتار', 'أورج', 'درامز']) {
+            assert.ok(music.includes(instrument), 'Music Studio must include ' + instrument);
+          }
+          assert.ok(music.includes('AudioContext') && music.includes('webkitAudioContext'), 'Music Studio must synthesize sound locally');
+          assert.ok(music.includes('recordBtn'), 'Music Studio must provide recording controls');
+          assert.ok(music.includes('pointerdown'), 'Music Studio must support touch input');
+          assert.ok(musicSW.includes('nokhba-music-studio-'), 'Music Studio cache must be isolated');
           assert.equal(portalManifest.display, 'standalone');
           assert.equal(challengeManifest.display, 'standalone');
           assert.equal(portalManifest.lang, 'ar');
@@ -143,6 +158,7 @@ jobs:
           assert.ok(rootSW.includes('!key.startsWith("nokhba-snakes-ladders-")'), 'main service worker must preserve the Snakes and Ladders cache');
           assert.ok(rootSW.includes('!key.startsWith("nokhba-quiz-")'), 'main service worker must preserve the Quiz cache');
           assert.ok(rootSW.includes('!key.startsWith("nokhba-chess-")'), 'main service worker must preserve the Chess cache');
+          assert.ok(rootSW.includes('!key.startsWith("nokhba-music-studio-")'), 'main service worker must preserve the Music Studio cache');
 
           for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['puzzle service worker', puzzleSW], ['billiards service worker', billiardsSW], ['tennis service worker', tennisSW], ['domino service worker', dominoSW], ['snakes and ladders service worker', snakesSW], ['quiz service worker', quizSW], ['chess service worker', chessSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
