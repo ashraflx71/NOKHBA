@@ -111,7 +111,7 @@ function beginTurnRoll(){
   if(phase==="opening"){
     if(a===b){dice=[];setMessage("تعادل في رمية البداية؛ أعد الرمي.");render();return;}
     state.turn=a>b?0:1;dice=[a,b];plans=legalTurnSequences(state,state.turn,dice);phase="playing";
-    setMessage(players[state.turn]+" يبدأ الجولة بنتيجة "+a+" و"+b+".");if(!plans.length)setMessage("لا توجد حركة قانونية؛ مرّر الدور.");render();return;
+    setMessage(players[state.turn]+" يبدأ الجولة بنتيجة "+a+" و"+b+".");if(!plans.length)setMessage("لا توجد حركة قانونية؛ مرّر الدور.");render();scheduleComputerTurn();return;
   }
   dice=a===b?[a,a,a,a]:[a,b];plans=legalTurnSequences(state,state.turn,dice);selected=undefined;phase="playing";
   setMessage("نتيجة النرد: "+a+" و"+b+". اختر حجراً ثم نقطة الوصول المضيئة.");
