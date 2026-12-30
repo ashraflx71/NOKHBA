@@ -99,7 +99,7 @@ jobs:
           assert.ok(billiardsScript, 'billiards script must exist');
           assert.doesNotThrow(() => new Function(billiardsScript), 'billiards JavaScript syntax');
           assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
-          assert.match(billiards, /nokhba-billiards-/, 'billiards cache must be isolated');
+          assert.match(billiardsSW, /nokhba-billiards-/, 'billiards cache must be isolated');
           assert.match(billiards, /pointerdown/, 'billiards must support touch and pointer input');
 
           for (const path of ['icon-192.png', 'icon-512.png']) {
