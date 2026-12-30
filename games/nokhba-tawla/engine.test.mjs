@@ -97,3 +97,25 @@ test("pip count is positive and decreases after a legal move toward home", () =>
   const next = applyMove(s, 0, { from: 0, to: 1, die: 1 });
   assert.ok(pipCount(next, 0) < before);
 });
+
+test("applyMove rejects invalid player, die, and malformed state", () => {
+  const state = createInitialState();
+  assert.throws(() => applyMove(state, 2, { from: 0, to: 1, die: 1 }), /Player/);
+  assert.throws(() => applyMove(state, 0, { from: 0, to: 1, die: 0 }), /Die/);
+  assert.throws(() => applyMove(state, 0, { from: 0, to: 1, die: 7 }), /Die/);
+  assert.throws(() => applyMove({ board: [], bar: [0,0], off: [0,0] }, 0, { from: 0, to: 1, die: 1 }), /state/);
+});
+
+test("applyMove rejects a bar entry destination that does not match the die", () => {
+  const state = createInitialState();
+  state.bar[0] = 1;
+  assert.throws(() => applyMove(state, 0, { from: null, to: 5, die: 1 }), /entry destination/);
+});
+
+test("legalTurnSequences safely rejects invalid players, dice, and malformed state", () => {
+  const state = createInitialState();
+  assert.deepEqual(legalTurnSequences(state, 2, [1,2]), []);
+  assert.deepEqual(legalTurnSequences(state, 0, [0,7]), []);
+  assert.deepEqual(legalTurnSequences(state, 0, [1,2,3,4,5]), []);
+  assert.deepEqual(legalTurnSequences({ board: [], bar: [0,0], off: [0,0] }, 0, [1]), []);
+});

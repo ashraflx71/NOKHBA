@@ -9,6 +9,29 @@ const signOf = player => player === 0 ? 1 : -1;
 const ownAt = (state, player, point) => state.board[point] * signOf(player) > 0;
 const cloneState = state => ({ board: [...state.board], bar: [...state.bar], off: [...state.off], turn: state.turn });
 
+function validateMoveInput(state, player, move) {
+  if (player !== 0 && player !== 1) throw new RangeError("Player must be 0 or 1");
+  if (!state || !Array.isArray(state.board) || state.board.length !== 24 ||
+      !Array.isArray(state.bar) || state.bar.length !== 2 ||
+      !Array.isArray(state.off) || state.off.length !== 2) {
+    throw new TypeError("Invalid tawla state");
+  }
+  if (state.board.some(value => !Number.isInteger(value) || value < -15 || value > 15) ||
+      state.bar.some(value => !Number.isInteger(value) || value < 0 || value > 15) ||
+      state.off.some(value => !Number.isInteger(value) || value < 0 || value > 15)) {
+    throw new RangeError("Invalid checker counts");
+  }
+  if (!move || typeof move !== "object" || !Number.isInteger(move.die) || move.die < 1 || move.die > 6) {
+    throw new RangeError("Die must be an integer from 1 to 6");
+  }
+  if (move.from !== null && (!Number.isInteger(move.from) || move.from < 0 || move.from > 23)) {
+    throw new RangeError("Invalid checker source");
+  }
+  if (move.to !== "off" && (!Number.isInteger(move.to) || move.to < 0 || move.to > 23)) {
+    throw new RangeError("Invalid destination");
+  }
+}
+
 export function allInHome(state, player) {
   if (state.bar[player] > 0) return false;
   const start = player === 0 ? 18 : 0;
@@ -36,18 +59,18 @@ function canBearOff(state, player, from, die) {
 }
 
 export function applyMove(state, player, move) {
+  validateMoveInput(state, player, move);
   const next = cloneState(state);
   const sign = signOf(player);
   let destination = move.to;
   if (move.from === null) {
     if (next.bar[player] < 1) throw new Error("No checker on the bar");
     destination = player === 0 ? move.die - 1 : 24 - move.die;
+    if (move.to !== destination) throw new Error("Illegal entry destination");
     if (next.board[destination] * -sign >= 2) throw new Error("Blocked entry point");
     next.bar[player]--;
   } else {
-    if (!Number.isInteger(move.from) || move.from < 0 || move.from > 23 || !ownAt(next, player, move.from)) {
-      throw new Error("Invalid checker source");
-    }
+    if (!ownAt(next, player, move.from)) throw new Error("Invalid checker source");
     if (destination === "off") {
       if (!canBearOff(next, player, move.from, move.die)) throw new Error("Illegal bear off");
       next.board[move.from] -= sign;
@@ -89,7 +112,12 @@ function candidateMoves(state, player, die) {
 }
 
 export function legalTurnSequences(state, player, dice) {
-  if (!Array.isArray(dice) || dice.length < 1 || dice.some(d => !Number.isInteger(d) || d < 1 || d > 6)) return [];
+  if (player !== 0 && player !== 1) return [];
+  if (!state || !Array.isArray(state.board) || state.board.length !== 24 ||
+      !Array.isArray(state.bar) || state.bar.length !== 2 ||
+      !Array.isArray(state.off) || state.off.length !== 2) return [];
+  if (!Array.isArray(dice) || dice.length < 1 || dice.length > 4 ||
+      dice.some(d => !Number.isInteger(d) || d < 1 || d > 6)) return [];
   const results = [];
   const walk = (current, remaining, sequence) => {
     let found = false;
