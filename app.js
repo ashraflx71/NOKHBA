@@ -375,81 +375,117 @@
 
   /* PRODUCT IMAGES */
 
-  function getProductImage(product) {
+  const categoryImageMarks = {
+    electronics: "🎧",
+    home: "🏠",
+    fashion: "⌚",
+    featured: "✦",
+    cars: "🚗",
+    daily: "🛍️",
+    gaming: "🎮"
+  };
 
-    const candidates = [
+  function getProductImages(product) {
+    const supplied = [
       product.image,
       product.imageUrl,
       product.img,
-      product.thumbnail
+      product.thumbnail,
+      product.imageFallback,
+      ...(Array.isArray(product.images) ? product.images : [])
     ];
+    const candidates = supplied.map(safeURL).filter(Boolean);
 
-    for (const candidate of candidates) {
-
-      const url = safeURL(candidate);
-
-      if (url) return url;
-
+    // Amazon's public ASIN image endpoint is a secondary attempt only.
+    if (product.asin) {
+      candidates.push(
+        "https://m.media-amazon.com/images/P/" +
+        encodeURIComponent(String(product.asin).trim()) +
+        ".01._SCLZZZZZZZ_.jpg"
+      );
     }
 
-    return "";
+    return [...new Set(candidates)];
+  }
+
+  function getProductImage(product) {
+    return getProductImages(product)[0] || "";
+  }
+
+  function createImageFallback(product) {
+    const mark = categoryImageMarks[product.category] || "✦";
+    const fallback = document.createElement("div");
+    fallback.className = "product-image-fallback";
+    fallback.setAttribute("role", "img");
+    fallback.setAttribute("aria-label", "معاينة صورة غير متاحة للمنتج: " + String(product.name || ""));
+    fallback.innerHTML =
+      '<span class="product-image-fallback-icon" aria-hidden="true">' +
+      mark +
+      '</span><span class="product-image-fallback-label">صورة المنتج غير متاحة من المصدر حاليًا</span>';
+    return fallback;
   }
 
   function createImage(product) {
+    const images = getProductImages(product);
+    const container = document.createElement("div");
+    container.className = "product-image-container";
 
-    const image = getProductImage(product);
+    if (!images.length) {
+      container.appendChild(createImageFallback(product));
+      return container.outerHTML;
+    }
 
-    if (!image) return "";
-
-    return `
-      <div class="product-image-container">
-
-        <img
-          class="product-image"
-          src="${escapeHTML(image)}"
-          alt="${escapeHTML(product.name)}"
-          loading="lazy"
-          decoding="async"
-        >
-
-      </div>
-    `;
+    const image = document.createElement("img");
+    image.className = "product-image";
+    image.src = images[0];
+    image.alt = String(product.name || "صورة المنتج");
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.referrerPolicy = "no-referrer";
+    image.dataset.imageCandidates = JSON.stringify(images);
+    image.dataset.category = String(product.category || "");
+    image.dataset.imageIndex = "0";
+    container.appendChild(image);
+    return container.outerHTML;
   }
 
-  /* IMAGE ERROR HANDLING */
+  /* IMAGE ERROR HANDLING: TRY EVERY APPROVED SOURCE BEFORE FALLBACK */
 
   productsGrid.addEventListener(
     "error",
     event => {
-
       const target = event.target;
 
       if (
         !target ||
         target.tagName !== "IMG" ||
         !target.classList.contains("product-image")
-      ) {
+      ) return;
+
+      let candidates = [];
+      try {
+        candidates = JSON.parse(target.dataset.imageCandidates || "[]");
+      } catch {
+        candidates = [];
+      }
+
+      const nextIndex = Number(target.dataset.imageIndex || 0) + 1;
+      if (nextIndex < candidates.length) {
+        target.dataset.imageIndex = String(nextIndex);
+        target.src = candidates[nextIndex];
         return;
       }
 
-      console.warn(
-        "NOKHBA: Product image unavailable:",
-        target.alt
-      );
-
+      console.warn("NOKHBA: All product image sources failed:", target.alt);
       const container = target.closest(".product-image-container");
-
       if (container) {
-        const fallback = document.createElement("div");
-        fallback.className = "product-image-fallback";
-        fallback.setAttribute("role", "img");
-        fallback.setAttribute("aria-label", "صورة المنتج غير متاحة حاليا");
-        fallback.textContent = "الصورة غير متاحة حاليا";
-        target.replaceWith(fallback);
+        const product = {
+          name: target.alt,
+          category: target.dataset.category || ""
+        };
+        container.replaceChildren(createImageFallback(product));
       }
-
       updateVisibleCount();
-
     },
     true
   );
@@ -651,10 +687,6 @@
 
   function createCard(product, selectedStore) {
 
-    const imageURL = getProductImage(product);
-
-    if (!imageURL) return "";
-
     const buttons = createStoreButtons(
       product,
       selectedStore
@@ -771,7 +803,7 @@
         matchesSearch &&
         matchesCategory &&
         matchesStore &&
-        Boolean(getProductImage(product))
+        true
       );
 
     });
