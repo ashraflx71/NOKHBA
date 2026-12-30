@@ -230,8 +230,8 @@ jobs:
           const chessAIRun = spawnSync(process.execPath, ['--test', 'games/nokhba-chess/ai.test.mjs'], { encoding: 'utf8' });
           assert.equal(chessAIRun.status, 0, chessAIRun.stdout + chessAIRun.stderr);
 
-          assert.match(portal, /href="\\.\\/nokhba-block-puzzle\\//, 'portal must link to Block Puzzle');
-          assert.match(portal, /href="\\.\\/nokhba-color-sort\\//, 'portal must link to Color Sort');
+          assert.ok(portal.includes('href="./nokhba-block-puzzle/"'), 'portal must link to Block Puzzle');
+          assert.ok(portal.includes('href="./nokhba-color-sort/"'), 'portal must link to Color Sort');
           for (const [label, manifest] of [['Block Puzzle', blockPuzzleManifest], ['Color Sort', colorSortManifest]]) {
             assert.equal(manifest.display, 'standalone', label + ' must be installable standalone');
             assert.equal(manifest.lang, 'ar', label + ' must declare Arabic');
@@ -239,19 +239,19 @@ jobs:
             assert.equal(manifest.start_url, './', label + ' start URL');
             assert.equal(manifest.scope, './', label + ' scope');
           }
-          assert.match(blockPuzzle, /serviceWorker\\.register\\("\\\\.\\/sw\\.js"\\)/, 'Block Puzzle must register its own service worker');
-          assert.match(colorSort, /serviceWorker\\.register\\("\\\\.\\/sw\\.js"\\)/, 'Color Sort must register its own service worker');
+          assert.ok(blockPuzzle.includes('serviceWorker.register("./sw.js")'), 'Block Puzzle must register its own service worker');
+          assert.ok(colorSort.includes('serviceWorker.register("./sw.js")'), 'Color Sort must register its own service worker');
           assert.match(blockPuzzleEngine, /export function canPlace/);
           assert.match(blockPuzzleEngine, /export function placeShape/);
           assert.match(colorSortEngine, /export function canPour/);
           assert.match(colorSortEngine, /export function makePuzzle/);
           for (const [label, source] of [['Block Puzzle service worker', blockPuzzleSW], ['Color Sort service worker', colorSortSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
-            assert.match(source, /key\\.startsWith\\(CACHE_PREFIX\\)/, label + ' must only delete its own cache');
-            assert.match(source, /request\\.method !== "GET"/, label + ' must ignore non-GET requests');
+            assert.ok(source.includes('key.startsWith(CACHE_PREFIX)'), label + ' must only delete its own cache');
+            assert.ok(source.includes('request.method !== "GET"'), label + ' must ignore non-GET requests');
           }
-          assert.match(rootSW, /!key\\.startsWith\\("nokhba-block-puzzle-"\\)/, 'root service worker must preserve Block Puzzle cache');
-          assert.match(rootSW, /!key\\.startsWith\\("nokhba-color-sort-"\\)/, 'root service worker must preserve Color Sort cache');
+          assert.ok(rootSW.includes('!key.startsWith("nokhba-block-puzzle-")'), 'root service worker must preserve Block Puzzle cache');
+          assert.ok(rootSW.includes('!key.startsWith("nokhba-color-sort-")'), 'root service worker must preserve Color Sort cache');
           const blockPuzzleRun = spawnSync(process.execPath, ['--test', 'games/nokhba-block-puzzle/engine.test.mjs'], { encoding: 'utf8' });
           assert.equal(blockPuzzleRun.status, 0, blockPuzzleRun.stdout + blockPuzzleRun.stderr);
           const colorSortRun = spawnSync(process.execPath, ['--test', 'games/nokhba-color-sort/engine.test.mjs'], { encoding: 'utf8' });
