@@ -40,9 +40,11 @@ test("matching tile can be placed on the left with correct orientation", () => {
   assert.deepEqual(next.chain[0], {a:1,b:2,id:"1-2"});
 });
 
-test("draw adds one tile without changing turn", () => {
+test("draw adds one tile without changing turn when no legal move exists", () => {
   const s = startRound(2, () => 0.45);
   const player = s.current;
+  s.chain = [{a:2,b:5,id:"2-5"}];
+  s.hands[player] = [{a:0,b:0,id:"0-0"}];
   const n = s.hands[player].length;
   const next = drawTile(s, player);
   assert.equal(next.hands[player].length, n + 1);
@@ -83,4 +85,24 @@ test("next round preserves match scores", () => {
   const n = nextRound(s, () => 0.4);
   assert.deepEqual(n.scores, [35,10]);
   assert.equal(n.status, "playing");
+});
+
+
+test("draw is blocked while the current player has a legal tile", () => {
+  const s = startRound(2, () => 0.45);
+  const player = s.current;
+  s.chain = [{a:2,b:5,id:"2-5"}];
+  s.hands[player] = [{a:1,b:2,id:"1-2"}];
+  assert.deepEqual(legalSides(s, player, "1-2"), ["left"]);
+  assert.throws(() => drawTile(s, player), /قابلة للعب/);
+});
+
+test("draw remains available when no tile can be played", () => {
+  const s = startRound(2, () => 0.45);
+  const player = s.current;
+  s.chain = [{a:2,b:5,id:"2-5"}];
+  s.hands[player] = [{a:0,b:0,id:"0-0"}];
+  const next = drawTile(s, player);
+  assert.equal(next.hands[player].length, 2);
+  assert.equal(next.current, player);
 });
