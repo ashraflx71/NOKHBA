@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/nokhba-games-portal
+      - feature/nokhba-egyptian-tawla-roadmap
       - main
     paths:
       - "index.html"
@@ -48,6 +49,9 @@ jobs:
           const challengeSW = await read('games/nokhba-challenge/sw.js');
           const memorySW = await read('games/nokhba-memory/sw.js');
           const rootSW = await read('service-worker.js');
+          const billiards = await read('games/nokhba-billiards/index.html');
+          const billiardsManifest = JSON.parse(await read('games/nokhba-billiards/manifest.json'));
+          const billiardsSW = await read('games/nokhba-billiards/sw.js');
 
           assert.match(main, /href=["']games\/["'][^>]*>الألعاب</, 'main site must link to Games');
           assert.match(portal, /href=["']\.\/nokhba-challenge\/["']/, 'portal must link to Challenge');
@@ -61,11 +65,14 @@ jobs:
           assert.equal(memoryManifest.display, 'standalone');
           assert.equal(memoryManifest.lang, 'ar');
           assert.equal(memoryManifest.start_url, './');
+          assert.equal(billiardsManifest.display, 'standalone');
+          assert.equal(billiardsManifest.lang, 'ar');
+          assert.equal(billiardsManifest.start_url, './');
 
           assert.match(rootSW, /!key\.startsWith\("nokhba-games-shell-"\)/, 'main service worker must preserve the games portal cache');
           assert.match(rootSW, /!key\.startsWith\("nokhba-challenge-"\)/, 'main service worker must preserve the challenge cache');
 
-          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW]]) {
+          for (const [label, source] of [['portal service worker', portalSW], ['challenge service worker', challengeSW], ['memory service worker', memorySW], ['billiards service worker', billiardsSW]]) {
             assert.doesNotThrow(() => new Function(source), label + ' syntax');
             assert.match(source, /key\.startsWith\(CACHE_PREFIX\)/, label + ' must only delete its own caches');
             assert.match(source, /request\.method !== "GET"/, label + ' must not intercept non-GET requests');
@@ -83,6 +90,14 @@ jobs:
           assert.doesNotThrow(() => new Function(memoryScript[1]), 'memory JavaScript syntax');
           assert.match(memory, /nokhbaMemoryBest_/, 'memory best score must persist locally');
           assert.match(memory, /serviceWorker\.register\("\.\/sw\.js"\)/, 'memory must register its service worker');
+
+
+          const billiardsScript = billiards.match(/<script>([\\s\\S]*?)<\\/script>/i);
+          assert.ok(billiardsScript, 'billiards script must exist');
+          assert.doesNotThrow(() => new Function(billiardsScript[1]), 'billiards JavaScript syntax');
+          assert.match(billiards, /NOKHBA_BILLIARDS_TESTS/, 'billiards test hook must exist');
+          assert.match(billiards, /nokhba-billiards-/, 'billiards cache must be isolated');
+          assert.match(billiards, /pointerdown/, 'billiards must support touch and pointer input');
 
           for (const path of ['icon-192.png', 'icon-512.png']) {
             const { access } = await import('node:fs/promises');
