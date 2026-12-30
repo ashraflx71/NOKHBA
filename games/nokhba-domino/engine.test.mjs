@@ -40,9 +40,11 @@ test("matching tile can be placed on the left with correct orientation", () => {
   assert.deepEqual(next.chain[0], {a:1,b:2,id:"1-2"});
 });
 
-test("draw adds one tile without changing turn", () => {
+test("draw adds one tile without changing turn when no legal move exists", () => {
   const s = startRound(2, () => 0.45);
   const player = s.current;
+  s.chain = [{a:2,b:5,id:"2-5"}];
+  s.hands[player] = [{a:0,b:0,id:"0-0"}];
   const n = s.hands[player].length;
   const next = drawTile(s, player);
   assert.equal(next.hands[player].length, n + 1);
