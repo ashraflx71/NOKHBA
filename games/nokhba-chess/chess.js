@@ -114,7 +114,7 @@ function pseudoMoves(state, from) {
     }
   } else {
     const dirs=type==="r"?ROOK_DIRS:type==="b"?BISHOP_DIRS:[...ROOK_DIRS,...BISHOP_DIRS];
-    for(const [dr,df] of dirs){let rr=r+dr,ff=f+df;while(inside(rr,ff)){const to=rr*8+ff;if(!board[to])add(to);else{if(colorOf(board[to])===enemy(color))add(to);break;}rr+=dr;ff+=df;}}
+    for(const [dr,df] of dirs){let rr=r+dr,ff=f+df;while(inside(rr,ff)){const to=rr*8+ff;if(!board[to])add(to);else{if(colorOf(board[to])===enemy(color)&&board[to].toLowerCase()!=="k")add(to);break;}rr+=dr;ff+=df;}}
   }
   return moves;
 }
