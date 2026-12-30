@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="NOKHBA CHALLENGE — تحديات الذكاء والسرعة والذاكرة.">
+  <title>NOKHBA CHALLENGE | تحدَّ ذكاءك</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="../../icon-192.png">
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#1d1b16;--gold:#d7b45a;--gold2:#f1d88d;--text:#f7f4eb;--muted:#b8b1a0;--line:#393326;--green:#8bd4a2;--red:#ff9b91}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#3a2e13 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+    .wrap{width:min(760px,100%);margin:auto;padding:24px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}.brand{font-weight:900;letter-spacing:.08em;color:var(--gold2)}.tag{font-size:.78rem;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+    header{text-align:center;margin:22px 0 28px}h1{font-size:clamp(1.85rem,7vw,3.1rem);line-height:1.18;letter-spacing:.025em;margin:0;color:var(--gold2);text-shadow:0 4px 30px #d7b45a22}header p{color:var(--muted);margin:13px 0 0;font-size:clamp(.95rem,3.5vw,1.08rem);line-height:1.7}
+    .panel{background:linear-gradient(145deg,#1b1a16,#111);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,5vw,28px);box-shadow:0 18px 55px #0008}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}.stat{background:#0c0c0c;border:1px solid #302a1d;border-radius:14px;padding:12px;text-align:center}.stat small{display:block;color:var(--muted);font-size:.76rem}.stat strong{display:block;color:var(--gold2);font-size:1.35rem;margin-top:4px;font-variant-numeric:tabular-nums}
+    .screen{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.eyebrow{color:var(--gold);font-size:.85rem;font-weight:700}.question{font-size:clamp(1.65rem,7vw,2.6rem);font-weight:850;margin:18px 0;line-height:1.35}.hint{color:var(--muted);margin:0 0 16px}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:12px}
+    button{font:inherit;cursor:pointer;border-radius:13px;border:1px solid #574827;background:#211d13;color:var(--text);padding:14px 12px;min-height:50px;transition:transform .12s,border-color .12s,background .12s}button:hover{border-color:var(--gold);background:#2b2415}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}.answer{font-weight:750;font-size:1.08rem}.primary{background:linear-gradient(135deg,#f0d88c,#c59b3b);color:#17130a;border:0;font-weight:900;padding-inline:24px}.primary:hover{background:linear-gradient(135deg,#ffe8a8,#d6ad4d)}.secondary{background:#111;border-color:#51462c}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}.feedback{min-height:28px;margin-top:12px;font-weight:750}.good{color:var(--green)}.bad{color:var(--red)}.progress{height:7px;background:#302b20;border-radius:99px;overflow:hidden;margin:8px 0 18px}.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}.footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:22px}.hidden{display:none!important}
+    @media(max-width:420px){.wrap{padding:17px 12px 30px}.stats{gap:7px}.stat{padding:10px 5px}.answers{gap:8px}.answer{font-size:1rem}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><div class="brand">✦ NOKHBA</div><div class="tag">تحديات الذكاء والسرعة</div></div>
+    <header><h1>NOKHBA CHALLENGE</h1><p>فكّر بذكاء.. تحرّك بسرعة.. وكن الأول</p></header>
+    <section class="panel" aria-live="polite">
+      <div class="stats">
+        <div class="stat"><small>النقاط</small><strong id="score">0</strong></div>
+        <div class="stat"><small>الجولة</small><strong id="round">0 / 10</strong></div>
+        <div class="stat"><small>أفضل نتيجة</small><strong id="best">0</strong></div>
+      </div>
+      <div class="progress"><span id="progress"></span></div>
+      <div id="intro" class="screen">
+        <div class="eyebrow">اختبر سرعتك وذكاءك</div>
+        <div class="question">هل أنت مستعد للتحدي؟</div>
+        <p class="hint">عشر محطات قصيرة في الحساب والأنماط والمنطق. كل إجابة صحيحة تمنحك 10 نقاط.</p>
+        <button class="primary" id="start">ابدأ التحدي</button>
+      </div>
+      <div id="game" class="screen hidden">
+        <div class="eyebrow" id="category">تحدي الذكاء</div>
+        <div class="question" id="question"></div>
+        <p class="hint" id="hint">اختر إجابة واحدة</p>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback" role="status"></div>
+      </div>
+      <div id="result" class="screen hidden">
+        <div class="eyebrow">اكتمل التحدي!</div>
+        <div class="question" id="resultTitle">أحسنت!</div>
+        <p class="hint" id="resultText"></p>
+        <div class="actions"><button class="primary" id="again">العب مرة أخرى</button><button class="secondary" id="share">شارك نتيجتك</button></div>
+      </div>
+    </section>
+    <div class="actions"><button class="secondary hidden" id="install">ثبّت اللعبة على هاتفك</button><button class="secondary" id="sound" aria-pressed="false">الصوت: مغلق</button></div>
+    <p class="footer"><a href="../" style="color:var(--gold2);text-decoration:underline;text-underline-offset:3px">العودة إلى بوابة ألعاب نخبة</a><br>© NOKHBA DIGITAL · لعبة مجانية · لا توجد رهانات أو جوائز مالية</p>
+  </main>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const state = {score:0,round:0,questions:[],locked:false,sound:false};
+  const bank = [
+    {type:"حساب سريع",q:"ما ناتج 7 × 8؟",a:["54","56","64","58"],correct:1},
+    {type:"حساب سريع",q:"إذا كان معك 50 وفقدت 17، فكم يتبقى؟",a:["23","33","37","27"],correct:1},
+    {type:"اكتشف النمط",q:"2، 4، 8، 16، ؟",a:["18","24","30","32"],correct:3},
+    {type:"اكتشف النمط",q:"1، 4، 9، 16، ؟",a:["20","25","30","36"],correct:1},
+    {type:"منطق",q:"كل الورود نباتات. أي عبارة صحيحة بالضرورة؟",a:["كل النباتات ورود","الورود نباتات","كل النباتات حمراء","لا توجد ورود"],correct:1},
+    {type:"منطق",q:"أيهما لا ينتمي للمجموعة؟",a:["قلم","كتاب","دفتر","موز"],correct:3},
+    {type:"ذاكرة وأنماط",q:"ما الحرف التالي؟ أ، ب، ج، د، ؟",a:["و","هـ","ز","ح"],correct:1},
+    {type:"حساب سريع",q:"نصف العدد 86 يساوي؟",a:["42","43","46","48"],correct:1},
+    {type:"منطق",q:"إذا وصلت قبل سامي وبعد علي، فمن وصل أولاً؟",a:["أنت","سامي","علي","لا يمكن التحديد"],correct:2},
+    {type:"اكتشف النمط",q:"3، 6، 11، 18، ؟",a:["25","27","29","30"],correct:1},
+    {type:"حساب سريع",q:"كم يساوي 15 + 27؟",a:["40","41","42","43"],correct:2},
+    {type:"منطق",q:"لديك 3 تفاحات وأخذتَ تفاحتين. كم تفاحة معك؟",a:["1","2","3","5"],correct:1},
+    {type:"اكتشف النمط",q:"10، 20، 30، 40، ؟",a:["45","50","55","60"],correct:1},
+    {type:"حساب سريع",q:"9 × 6 = ؟",a:["45","52","54","56"],correct:2}
+  ];
+  let audioCtx = null;
+  function beep(ok){if(!state.sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=ok?660:220;g.gain.value=.045;o.start();o.stop(audioCtx.currentTime+.12)}catch(e){}}
+  function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  function updateStats(){$("score").textContent=state.score;$("round").textContent=state.round+" / 10";$("best").textContent=localStorage.getItem("nokhbaChallengeBest")||"0";$("progress").style.width=(state.round/10*100)+"%"}
+  function show(id){["intro","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+  function start(){state.score=0;state.round=0;state.locked=false;state.questions=shuffle(bank).slice(0,10);updateStats();show("game");render()}
+  function render(){const item=state.questions[state.round];if(!item){finish();return}state.locked=false;$("category").textContent=item.type;$("question").textContent=item.q;$("feedback").textContent="";$("feedback").className="feedback";$("answers").replaceChildren();item.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.type="button";b.textContent=answer;b.addEventListener("click",()=>choose(i));$("answers").appendChild(b)});updateStats()}
+  function choose(index){if(state.locked)return;state.locked=true;const item=state.questions[state.round],ok=index===item.correct;if(ok){state.score+=10;$("feedback").textContent="إجابة صحيحة! +10 نقاط";$("feedback").classList.add("good")}else{$("feedback").textContent="ليست الإجابة الصحيحة. الإجابة: "+item.a[item.correct];$("feedback").classList.add("bad")}beep(ok);[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===item.correct)b.style.borderColor="var(--green)"});state.round++;updateStats();window.setTimeout(()=>{if(state.round>=10)finish();else render()},850)}
+  function finish(){const old=Number(localStorage.getItem("nokhbaChallengeBest")||0);if(state.score>old)localStorage.setItem("nokhbaChallengeBest",String(state.score));updateStats();show("result");$("resultTitle").textContent=state.score>=80?"أداء رائع! 🏆":state.score>=50?"أحسنت! ⭐":"محاولة جيدة! 💪";$("resultText").textContent="حققت "+state.score+" من 100 نقطة. أفضل نتيجة لك: "+Math.max(old,state.score)+"."}
+  async function share(){const text="حققت "+state.score+" نقطة في NOKHBA CHALLENGE! هل تستطيع التفوق عليّ؟ "+location.href;try{if(navigator.share)await navigator.share({title:"NOKHBA CHALLENGE",text,url:location.href});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);$("share").textContent="تم نسخ رابط التحدي"}else{$("share").textContent="انسخ الرابط من شريط العنوان"}}catch(e){if(e.name!=="AbortError")$("share").textContent="يمكنك نسخ رابط الصفحة لمشاركته"}}
+  $("start").addEventListener("click",start);$("again").addEventListener("click",start);$("share").addEventListener("click",share);
+  $("sound").addEventListener("click",()=>{state.sound=!state.sound;$("sound").textContent="الصوت: "+(state.sound?"مفتوح":"مغلق");$("sound").setAttribute("aria-pressed",String(state.sound));if(state.sound)beep(true)});
+  let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").classList.remove("hidden")});
+  $("install").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("install").classList.add("hidden")});
+  if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+  updateStats();
+  window.NOKHBA_CHALLENGE_TESTS={bankCount:bank.length,allAnswersValid:bank.every(x=>x.a.length===4&&x.correct>=0&&x.correct<4),rounds:10};
+})();
+</script>
+</body>
+</html>
