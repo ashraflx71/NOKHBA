@@ -29,8 +29,7 @@ test("position evaluation rewards a safer position for the same player", () => {
   risky.board.fill(0);
   safe.board[10] = -2;
   risky.board[10] = -1;
-  risky.board[11] = 1;
-  safe.board[11] = 1;
+  risky.board[9] = -1;
   assert.ok(evaluatePosition(safe, 1, "advanced") > evaluatePosition(risky, 1, "advanced"));
 });
 
