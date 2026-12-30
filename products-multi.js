@@ -230,7 +230,8 @@
         "https://assets.kenzz.com/products/129128/004_mo-040.jpg",
       jumiaUrl:
         "https://www.jumia.com.eg/hoho-electric-kettle-silver-1.5l-hke1.5-133754470.html",
-      status: "approved"
+      // Audit redirected this product URL to Jumia's out-of-stock category.
+      status: "disabled"
     },
 
     /* 13. GAMESIR TEGENARIA LITE CONTROLLER */
