@@ -13,17 +13,19 @@
 .wrap{width:min(1040px,100%);margin:auto;padding:18px 12px 34px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff18;padding:4px 2px 14px}.brand{color:var(--gold2);font-weight:900;letter-spacing:.08em}.back{color:var(--muted);font-size:.85rem}
 header{text-align:center;padding:23px 8px 18px}h1{margin:0;color:var(--gold2);font-size:clamp(1.8rem,6vw,3rem)}header p{margin:8px 0 0;color:var(--muted);line-height:1.7}
 .statusbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#111}
-.status{font-weight:800;color:var(--gold2)}.dice{display:flex;gap:7px;align-items:center}.die{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#f4ead2;color:#17130b;font-size:1.2rem;font-weight:950;box-shadow:inset 0 -3px #c6b48f}
+.status{font-weight:800;color:var(--gold2)}.dice{display:flex;gap:10px;align-items:center}.die{display:grid;place-items:center;width:clamp(48px,7vw,66px);height:clamp(48px,7vw,66px);border:2px solid #b9a47b;border-radius:13px;background:linear-gradient(145deg,#fff9e9,#dfd0ad);color:#17130b;font-size:clamp(1.45rem,4vw,2rem);font-weight:950;box-shadow:inset 0 -5px 0 #c6b48f,0 5px 12px #0008;transition:transform .22s ease}.dice.rolling .die{animation:dice-tumble .55s ease-in-out}@keyframes dice-tumble{0%{transform:rotate(0) translateY(0)}35%{transform:rotate(95deg) translateY(-8px)}70%{transform:rotate(220deg) translateY(2px)}100%{transform:rotate(360deg) translateY(0)} }
 .board-shell{padding:10px;border:2px solid #8d6a35;border-radius:18px;background:linear-gradient(145deg,#5b3b20,#2c1d12);box-shadow:0 15px 45px #0009}
-.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:9px;border-radius:11px;background:linear-gradient(90deg,#174a39,#0f352b);min-height:290px}
-.point{position:relative;min-width:0;min-height:125px;border:1px solid #ffffff22;border-radius:5px;background:linear-gradient(180deg,#b17b42 0 50%,#5b3a22 50%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 1px;cursor:pointer}
-.point:nth-child(3n+1){background:linear-gradient(180deg,#ead6ad 0 50%,#725033 50%);color:#21170f}
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(150px,1fr) minmax(150px,1fr);gap:5px;padding:12px;border:5px solid #8d6336;border-radius:9px;background:linear-gradient(90deg,#164735,#0b3025 48%,#164735);min-height:370px;box-shadow:inset 0 0 0 2px #d2a85b,inset 0 0 28px #0009}
+.point{position:relative;min-width:0;min-height:145px;border:0;border-radius:0;background:linear-gradient(90deg,#bd8a4d,#81502c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 1px;cursor:pointer;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px #0008)}
+.point:nth-child(n+13){clip-path:polygon(50% 0,100% 100%,0 100%);justify-content:flex-end}
+.point:nth-child(4n+1),.point:nth-child(4n+3){background:linear-gradient(90deg,#f1d9a8,#b18a54);color:#25190e}
+.point:nth-child(n+13) .number{order:2}.point:nth-child(n+13) .stack{order:1;flex-direction:column-reverse;margin:0 0 4px}
 .point:focus-visible,.bar button:focus-visible,.controls button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.point.dest{outline:3px solid var(--gold2);outline-offset:-3px;background:linear-gradient(180deg,#b99442,#74501f)}
-.point.selected{outline:3px solid #fff;outline-offset:-3px}
+.point.dest{outline:3px solid var(--gold2);outline-offset:-3px;background:linear-gradient(90deg,#e5bd58,#956b2e);filter:drop-shadow(0 0 7px #f4d77b)}
+.point.selected{outline:3px solid #fff;outline-offset:-3px;filter:drop-shadow(0 0 8px #fff)}
 .point .number{font-size:.68rem;font-weight:800;opacity:.85}
 .stack{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px}
-.checker{width:clamp(13px,2.6vw,22px);height:clamp(13px,2.6vw,22px);border-radius:50%;border:2px solid #3c2b18;box-shadow:inset 0 2px 2px #ffffff9c,0 1px 2px #0009}
+.checker{width:clamp(17px,3vw,27px);height:clamp(17px,3vw,27px);border-radius:50%;border:2px solid #3c2b18;box-shadow:inset 0 3px 3px #ffffffb8,0 2px 3px #000b,0 0 0 1px #0005}
 .checker.light{background:radial-gradient(circle at 35% 28%,#fff8e9,#c9b88f 75%);border-color:#756344}
 .checker.dark{background:radial-gradient(circle at 35% 28%,#bd4b37,#581b19 78%);border-color:#2b1110}
 .count{font-size:.7rem;font-weight:900;background:#0a0a0acc;color:white;padding:1px 5px;border-radius:10px;margin-top:3px}
@@ -34,8 +36,8 @@ header{text-align:center;padding:23px 8px 18px}h1{margin:0;color:var(--gold2);fo
 .help{margin:15px 0 0;padding:13px 15px;border:1px solid var(--line);border-radius:13px;color:var(--muted);line-height:1.8;font-size:.88rem;background:#111}
 .message{min-height:26px;margin:10px 2px 0;color:var(--gold2);font-weight:700;text-align:center}
 footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:22px;line-height:1.8}
-@media(max-width:560px){.wrap{padding-inline:8px}.board-shell{padding:5px}.board{gap:2px;padding:5px;min-height:230px}.point{min-height:105px;padding:3px 0}.point .number{font-size:.58rem}.checker{width:clamp(11px,3vw,17px);height:clamp(11px,3vw,17px);border-width:1px}.stack{gap:1px}.count{font-size:.6rem;padding:0 3px}.statusbar{padding:9px}.die{width:33px;height:33px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:560px){.wrap{padding-inline:8px}.board-shell{padding:4px}.board{gap:2px;padding:5px;min-height:300px;grid-template-rows:minmax(125px,1fr) minmax(125px,1fr)}.point{min-height:120px;padding:3px 0}.point .number{font-size:.62rem}.checker{width:clamp(14px,3.8vw,21px);height:clamp(14px,3.8vw,21px);border-width:1px}.stack{gap:1px}.count{font-size:.62rem;padding:0 3px}.statusbar{padding:9px}.die{width:50px;height:50px}}
+@media(max-width:380px){.board{grid-template-rows:minmax(112px,1fr) minmax(112px,1fr)}.point{min-height:108px}.checker{width:13px;height:13px}.point .number{font-size:.55rem}}\n@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -107,7 +109,7 @@ function render(){
   save();
 }
 function beginTurnRoll(){
-  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+  $("dice").classList.add("rolling");setTimeout(()=>$("dice").classList.remove("rolling"),600);\n  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
   if(phase==="opening"){
     if(a===b){dice=[];setMessage("تعادل في رمية البداية؛ أعد الرمي.");render();return;}
     state.turn=a>b?0:1;dice=[a,b];plans=legalTurnSequences(state,state.turn,dice);phase="playing";
