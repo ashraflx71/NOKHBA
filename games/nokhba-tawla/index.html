@@ -37,7 +37,8 @@ header{text-align:center;padding:23px 8px 18px}h1{margin:0;color:var(--gold2);fo
 .message{min-height:26px;margin:10px 2px 0;color:var(--gold2);font-weight:700;text-align:center}
 footer{text-align:center;color:#8f8878;font-size:.78rem;margin-top:22px;line-height:1.8}
 @media(max-width:560px){.wrap{padding-inline:8px}.board-shell{padding:4px}.board{gap:2px;padding:5px;min-height:300px;grid-template-rows:minmax(125px,1fr) minmax(125px,1fr)}.point{min-height:120px;padding:3px 0}.point .number{font-size:.62rem}.checker{width:clamp(14px,3.8vw,21px);height:clamp(14px,3.8vw,21px);border-width:1px}.stack{gap:1px}.count{font-size:.62rem;padding:0 3px}.statusbar{padding:9px}.die{width:50px;height:50px}}
-@media(max-width:380px){.board{grid-template-rows:minmax(112px,1fr) minmax(112px,1fr)}.point{min-height:108px}.checker{width:13px;height:13px}.point .number{font-size:.55rem}}\n@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:380px){.board{grid-template-rows:minmax(112px,1fr) minmax(112px,1fr)}.point{min-height:108px}.checker{width:13px;height:13px}.point .number{font-size:.55rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -109,7 +110,8 @@ function render(){
   save();
 }
 function beginTurnRoll(){
-  $("dice").classList.add("rolling");setTimeout(()=>$("dice").classList.remove("rolling"),600);\n  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+  $("dice").classList.add("rolling");setTimeout(()=>$("dice").classList.remove("rolling"),600);
+  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
   if(phase==="opening"){
     if(a===b){dice=[];setMessage("تعادل في رمية البداية؛ أعد الرمي.");render();return;}
     state.turn=a>b?0:1;dice=[a,b];plans=legalTurnSequences(state,state.turn,dice);phase="playing";
