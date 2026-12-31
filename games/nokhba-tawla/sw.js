@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "nokhba-tawla-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const APP_SHELL = ["./", "./index.html", "./engine.js", "./ai.js", "./manifest.json", "../../icon-192.png", "../../icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
