@@ -17,13 +17,17 @@ header{text-align:center;padding:23px 8px 18px}h1{margin:0;color:var(--gold2);fo
 .board-shell{padding:10px;border:2px solid #8d6a35;border-radius:18px;background:linear-gradient(145deg,#5b3b20,#2c1d12);box-shadow:0 15px 45px #0009}
 .board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 18px repeat(6,minmax(0,1fr));grid-template-rows:minmax(150px,1fr) minmax(150px,1fr);gap:5px;padding:12px;border:5px solid #8d6336;border-radius:9px;background:linear-gradient(90deg,#164735,#0b3025 48%,#164735);min-height:370px;box-shadow:inset 0 0 0 2px #d2a85b,inset 0 0 28px #0009}
 .board::after{content:"";grid-column:7;grid-row:1 / span 2;align-self:stretch;justify-self:stretch;background:linear-gradient(90deg,#7a512e,#b1844d 48%,#6a4527);border-left:2px solid #d1a35d;border-right:2px solid #3c2818;box-shadow:inset 0 0 8px #0009;pointer-events:none;z-index:2}
-.point{position:relative;min-width:0;min-height:145px;border:0;border-radius:0;background:linear-gradient(90deg,#bd8a4d,#81502c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 1px;cursor:pointer;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px #0008)}
-.point:nth-child(n+13){clip-path:polygon(50% 0,100% 100%,0 100%);justify-content:flex-end}
-.point:nth-child(4n+1),.point:nth-child(4n+3){background:linear-gradient(90deg,#f1d9a8,#b18a54);color:#25190e}
+.point{position:relative;isolation:isolate;min-width:0;min-height:145px;border:0;border-radius:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 1px;cursor:pointer;overflow:visible}
+.point::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#bd8a4d,#81502c);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px #0008)}
+.point:nth-child(n+13){justify-content:flex-end}
+.point:nth-child(n+13)::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.point:nth-child(4n+1),.point:nth-child(4n+3){color:#25190e}
+.point:nth-child(4n+1)::before,.point:nth-child(4n+3)::before{background:linear-gradient(90deg,#f1d9a8,#b18a54)}
 .point:nth-child(n+13) .number{order:2}.point:nth-child(n+13) .stack{order:1;flex-direction:column-reverse;margin:0 0 4px}
 .point:focus-visible,.bar button:focus-visible,.controls button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.point.dest{outline:3px solid var(--gold2);outline-offset:-3px;background:linear-gradient(90deg,#e5bd58,#956b2e);filter:drop-shadow(0 0 7px #f4d77b)}
-.point.selected{outline:3px solid #fff;outline-offset:-3px;filter:drop-shadow(0 0 8px #fff)}
+.point.dest{outline:3px solid var(--gold2);outline-offset:-3px}
+.point.dest::before{background:linear-gradient(90deg,#e5bd58,#956b2e);filter:drop-shadow(0 0 7px #f4d77b)}
+.point.selected{outline:3px solid #fff;outline-offset:-3px}
 .point .number{font-size:.68rem;font-weight:800;opacity:.85}
 .stack{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px}
 .checker{width:clamp(17px,3vw,27px);height:clamp(17px,3vw,27px);border-radius:50%;border:2px solid #3c2b18;box-shadow:inset 0 3px 3px #ffffffb8,0 2px 3px #000b,0 0 0 1px #0005}
@@ -78,10 +82,24 @@ const $ = id => document.getElementById(id);
 const players = ["الأحمر","العاجي"];
 let state = createInitialState(), dice = [], plans = [], selected = undefined, phase = "opening", message = "ابدأ برمي نرد البداية.";
 let playVsComputer = false, computerPending = false, computerLevel = "advanced";
+let rollAnimationTimer;
 const copy = value => JSON.parse(JSON.stringify(value));
 function save(){try{localStorage.setItem("nokhbaTawlaSave",JSON.stringify({state,dice,plans,phase,message,playVsComputer,computerLevel}));}catch{}}
-function isValidSavedState(candidate){const s=candidate?.state;if(!s||!Array.isArray(s.board)||s.board.length!==24||!Array.isArray(s.bar)||s.bar.length!==2||!Array.isArray(s.off)||s.off.length!==2||![0,1].includes(s.turn))return false;const values=[...s.board,...s.bar,...s.off];if(values.some(value=>!Number.isInteger(value)))return false;if(s.board.some(value=>value < -15||value > 15)||s.bar.some(value=>value<0||value>15)||s.off.some(value=>value<0||value>15))return false;const red=s.board.reduce((sum,value)=>sum+Math.max(0,value),0)+s.bar[0]+s.off[0];const ivory=s.board.reduce((sum,value)=>sum+Math.max(0,-value),0)+s.bar[1]+s.off[1];return red===15&&ivory===15&&["opening","roll","playing","over"].includes(candidate.phase)&&Array.isArray(candidate.dice)&&Array.isArray(candidate.plans);}
-function restore(){try{const raw=localStorage.getItem("nokhbaTawlaSave");if(!raw)return;const s=JSON.parse(raw);if(!isValidSavedState(s)){localStorage.removeItem("nokhbaTawlaSave");return;}state=s.state;dice=s.dice;plans=s.plans;phase=s.phase;message=typeof s.message==="string"?s.message:message;playVsComputer=Boolean(s.playVsComputer);computerLevel=["beginner","medium","advanced"].includes(s.computerLevel)?s.computerLevel:"advanced";}catch{try{localStorage.removeItem("nokhbaTawlaSave");}catch{}}}
+function isValidSavedState(candidate){
+  const s=candidate?.state;
+  if(!s||!Array.isArray(s.board)||s.board.length!==24||!Array.isArray(s.bar)||s.bar.length!==2||!Array.isArray(s.off)||s.off.length!==2||![0,1].includes(s.turn))return false;
+  const values=[...s.board,...s.bar,...s.off];
+  if(values.some(value=>!Number.isInteger(value)))return false;
+  if(s.board.some(value=>value < -15||value > 15)||s.bar.some(value=>value<0||value>15)||s.off.some(value=>value<0||value>15))return false;
+  const red=s.board.reduce((sum,value)=>sum+Math.max(0,value),0)+s.bar[0]+s.off[0];
+  const ivory=s.board.reduce((sum,value)=>sum+Math.max(0,-value),0)+s.bar[1]+s.off[1];
+  const validMove=move=>move&&typeof move==="object"&&!Array.isArray(move)&&(move.from===null||(Number.isInteger(move.from)&&move.from>=0&&move.from<24))&&(move.to==="off"||(Number.isInteger(move.to)&&move.to>=0&&move.to<24))&&Number.isInteger(move.die)&&move.die>=1&&move.die<=6;
+  const validDice=Array.isArray(candidate.dice)&&candidate.dice.length<=4&&candidate.dice.every(die=>Number.isInteger(die)&&die>=1&&die<=6);
+  const validPlans=Array.isArray(candidate.plans)&&candidate.plans.length<=4096&&candidate.plans.every(plan=>Array.isArray(plan)&&plan.length<=4&&plan.every(validMove));
+  if(candidate.phase==="playing"&&(!validDice||candidate.dice.length===0))return false;
+  return red===15&&ivory===15&&["opening","roll","playing","over"].includes(candidate.phase)&&validDice&&validPlans;
+}
+function restore(){try{const raw=localStorage.getItem("nokhbaTawlaSave");if(!raw)return;const s=JSON.parse(raw);if(!isValidSavedState(s)){localStorage.removeItem("nokhbaTawlaSave");return;}state=s.state;dice=s.dice;phase=s.phase;plans=phase==="playing"?legalTurnSequences(state,state.turn,dice):[];message=typeof s.message==="string"?s.message:message;playVsComputer=Boolean(s.playVsComputer);computerLevel=["beginner","medium","advanced"].includes(s.computerLevel)?s.computerLevel:"advanced";}catch{try{localStorage.removeItem("nokhbaTawlaSave");}catch{}}}
 function firstMoves(){const map=new Map();for(const p of plans){if(p.length){const m=p[0];map.set(JSON.stringify([m.from,m.to,m.die]),m);}}return [...map.values()];}
 function sameSource(a,b){return a===b.from;}
 function possibleForSource(source){return firstMoves().filter(m=>sameSource(source,m));}
@@ -112,7 +130,9 @@ function render(){
   save();
 }
 function beginTurnRoll(){
-  $("dice").classList.add("rolling");setTimeout(()=>$("dice").classList.remove("rolling"),600);
+  if(rollAnimationTimer!==undefined)clearTimeout(rollAnimationTimer);
+  $("dice").classList.add("rolling");
+  rollAnimationTimer=setTimeout(()=>{$("dice").classList.remove("rolling");rollAnimationTimer=undefined;},600);
   const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
   if(phase==="opening"){
     if(a===b){dice=[];setMessage("تعادل في رمية البداية؛ أعد الرمي.");render();return;}
