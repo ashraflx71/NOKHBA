@@ -47,11 +47,11 @@ jobs:
           import assert from 'node:assert/strict';
           import { readFile } from 'node:fs/promises';
           const html = await readFile('games/nokhba-tawla/index.html', 'utf8');
-          const pointRule = html.match(/\\.point\\{([^}]+)\\}/)?.[1] ?? '';
+          const pointRule = html.match(/\.point\{([^}]+)\}/)?.[1] ?? '';
           assert.ok(pointRule, 'point button rule must exist');
           assert.doesNotMatch(pointRule, /clip-path:/, 'point button must retain a full rectangular hit area');
-          assert.match(html, /\\.point::before\\{[^}]*clip-path:/, 'triangle must be drawn on the background pseudo-element');
-          const match = html.match(/function isValidSavedState\\(candidate\\)\\{([\\s\\S]*?)\\n\\}\\nfunction restore/);
+          assert.match(html, /\.point::before\{[^}]*clip-path:/, 'triangle must be drawn on the background pseudo-element');
+          const match = html.match(/function isValidSavedState\(candidate\)\{([\s\S]*?)\n\}\nfunction restore/);
           assert.ok(match, 'saved-state validator must be present');
           const validate = new Function('candidate', match[1]);
           const board = Array(24).fill(0);
