@@ -1,10 +1,11 @@
 name: NOKHBA Tawla Checks
 on:
   push:
-    branches: [feature/nokhba-tawla-pwa, main]
+    branches: [feature/nokhba-tawla-pwa, feature/nokhba-tawla-real-board-audio, main]
     paths: ["games/nokhba-tawla/**", ".github/workflows/tawla-check.yml"]
   pull_request:
     paths: ["games/nokhba-tawla/**", ".github/workflows/tawla-check.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
