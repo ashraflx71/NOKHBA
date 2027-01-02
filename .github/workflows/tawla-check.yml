@@ -42,5 +42,32 @@ jobs:
           assert.match(ai, /export function chooseComputerSequence/);
           console.log('Tawla PWA static checks passed.');
           NODE
+      - name: Run saved-state and mobile-board regression checks
+        run: node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const html = await readFile('games/nokhba-tawla/index.html', 'utf8');
+          const pointRule = html.match(/\\.point\\{([^}]+)\\}/)?.[1] ?? '';
+          assert.ok(pointRule, 'point button rule must exist');
+          assert.doesNotMatch(pointRule, /clip-path:/, 'point button must retain a full rectangular hit area');
+          assert.match(html, /\\.point::before\\{[^}]*clip-path:/, 'triangle must be drawn on the background pseudo-element');
+          const match = html.match(/function isValidSavedState\\(candidate\\)\\{([\\s\\S]*?)\\n\\}\\nfunction restore/);
+          assert.ok(match, 'saved-state validator must be present');
+          const validate = new Function('candidate', match[1]);
+          const board = Array(24).fill(0);
+          board[0] = 15;
+          board[23] = -15;
+          const valid = {
+            state: { board, bar: [0, 0], off: [0, 0], turn: 0 },
+            dice: [1, 2],
+            plans: [[{ from: 0, to: 1, die: 1 }]],
+            phase: 'playing'
+          };
+          assert.equal(validate(valid), true, 'valid saved turn should restore');
+          assert.equal(validate({ ...valid, plans: [null] }), false, 'null plan must be rejected');
+          assert.equal(validate({ ...valid, plans: [[null]] }), false, 'null move must be rejected');
+          assert.equal(validate({ ...valid, plans: [[{ from: 0, to: 24, die: 1 }]] }), false, 'out-of-range destination must be rejected');
+          console.log('Saved-state and mobile-board regression checks passed.');
+          NODE
       - name: Run rules, move-engine, and computer-opponent regression tests
         run: node --test games/nokhba-tawla/engine.test.mjs games/nokhba-tawla/ai.test.mjs
